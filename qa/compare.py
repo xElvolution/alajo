@@ -39,5 +39,5 @@ compose("home-1280", [("Before: home, 1280", f"{B}/app-1280-light-view.png"), ("
 compose("landing-1280", [("Before: landing, 1280", f"{B}/landing-1280-light.png"), ("After: landing, 1280", f"{A}/landing/landing-1280-light.png")], 640, 4200)
 compose("landing-390", [("Before: landing, 390", f"{B}/landing-390-dark.png"), ("After: landing, 390", f"{A}/landing/landing-390-dark.png")], 390, 5200)
 compose("team", [("Before", None), ("After: team, 1280 light", f"{A}/landing/team-1280-light-view.png"), ("After: team, 390 dark", f"{A}/landing/team-390-dark-view.png")], 600)
-compose("theme", [("Before: OS only, no switcher", f"{B}/app-390-light-view.png"), ("After: Settings, light", f"{A}/web/settings-390-light-view.png"), ("After: Settings, dark", f"{A}/web/settings-390-dark-view.png"), ("After: More (Products)", f"{A}/web/more-390-dark-view.png")], 420)
+compose("theme", [("Before: no switcher", f"{B}/app-390-light-view.png"), ("After: Settings, light", f"{A}/web/settings-390-light-view.png"), ("After: Settings, dark", f"{A}/web/settings-390-dark-view.png"), ("After: More (Products)", f"{A}/web/more-390-dark-view.png")], 420)
 compose("docs", [("Docs 1280", f"{A}/docs/contracts-1280-dark-view.png"), ("Docs 390", f"{A}/docs/how-it-works-390-dark-view.png")], 760)

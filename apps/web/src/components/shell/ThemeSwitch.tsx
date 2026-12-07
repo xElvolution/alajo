@@ -25,11 +25,11 @@ export function ThemeSwitch({ full, className = "" }: { full?: boolean; classNam
   const [pref, setPref] = useState<ThemePref>("system");
   useEffect(() => setPref(readThemePref()), []);
   return (
-    <div role="radiogroup" aria-label="Theme" className={cx("inline-flex items-center gap-1 rounded-[10px] bg-sand p-1", full && "grid w-full grid-cols-3", className)}>
+    <div role="radiogroup" aria-label="Theme" className={cx("gap-1 rounded-[10px] bg-sand p-1 ring-1 ring-line", full ? "grid w-full grid-cols-3" : "inline-flex items-center", className)}>
       {OPTS.map((o) => (
         <button key={o.v} role="radio" aria-checked={pref === o.v} aria-label={o.label} title={o.label} onClick={() => { setPref(o.v); saveThemePref(o.v); }}
           className={cx("flex items-center justify-center gap-2 rounded-[7px] text-[14px] font-bold transition-colors", full ? "h-11" : "h-8 w-8",
-            pref === o.v ? "bg-card text-ink shadow-[0_1px_2px_rgba(30,23,18,0.12)]" : "text-ink-2 hover:text-ink")}>
+            pref === o.v ? "bg-ink text-paper" : "text-ink-2 hover:text-ink")}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{o.icon}</svg>
           {full && o.label}
         </button>

@@ -47,7 +47,7 @@ export function Note({ children, tone = "info" }: { children: ReactNode; tone?: 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <div className="mt-5 overflow-x-auto">
-      <table className="min-w-[480px]">
+      <table className="sm:min-w-[480px]">
         <thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
       </table>

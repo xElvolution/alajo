@@ -24,7 +24,7 @@ export function QuickGrid({ ctx }: { ctx: FeatureCtx }) {
   );
   return (
     <nav aria-label="Quick actions">
-      <ul className="grid grid-cols-4 gap-1 sm:gap-2">
+      <ul className="grid grid-cols-4 gap-1 sm:gap-2 lg:grid-cols-8">
         {tiles.map(({ f, href }, i) => (
           <motion.li key={f.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03, duration: 0.3 }}>
             {href === "wallet" ? (
