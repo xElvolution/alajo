@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Address } from "viem";
-import seed from "./data/local-seed.json";
+import seed from "@alajo/chain/data/local-seed.json";
 import type { Wallet } from "./client";
 import { IS_LOCAL } from "./network";
 import { friendlyError } from "./errors";

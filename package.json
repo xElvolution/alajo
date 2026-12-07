@@ -1,0 +1,19 @@
+{
+  "name": "alajo",
+  "private": true,
+  "author": "XElvolution",
+  "description": "Alajo. Rotating savings circles whose rules run in a TapeOut circuit on X Layer.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "bun --cwd apps/web run dev",
+    "dev:landing": "bun --cwd apps/landing run dev",
+    "dev:docs": "bun --cwd apps/docs run dev",
+    "build": "bun --cwd apps/web run build && bun --cwd apps/landing run build && bun --cwd apps/docs run build",
+    "typecheck": "bun --cwd packages/chain run typecheck && bun --cwd apps/web run typecheck && bun --cwd apps/landing run typecheck && bun --cwd apps/docs run typecheck",
+    "test:circuit": "node --test contracts/circuit/alajo.test.mjs",
+    "test:contracts": "cd contracts && forge test"
+  }
+}

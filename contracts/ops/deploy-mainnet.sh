@@ -3,13 +3,13 @@
 # Alajo chip and deploys AlajoCircles. The key is read from the environment by the forge script and is never echoed,
 # written to disk or passed on a command line.
 #
-#   export ALAJO_DEPLOYER_KEY=...        # funded with >= 0.01 OKB (measured need: ops/mainnet-estimate.json)
+#   export ALAJO_DEPLOYER_KEY=...        # funded with >= 0.01 OKB (measured need: contracts/ops/mainnet-estimate.json)
 #   export ALAJO_TREASURY=0x...          # receives the 0.5% circle fee
-#   ops/deploy-mainnet.sh                # simulation only against mainnet state, nothing is sent
-#   ALAJO_MAINNET_YES=1 ops/deploy-mainnet.sh   # broadcasts for real
+#   contracts/ops/deploy-mainnet.sh                # simulation only against mainnet state, nothing is sent
+#   ALAJO_MAINNET_YES=1 contracts/ops/deploy-mainnet.sh   # broadcasts for real
 set -euo pipefail
 set +x
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 export PATH=$HOME/.foundry/bin:$PATH
 RPC="${XLAYER_RPC:-https://rpc.xlayer.tech}"
 : "${ALAJO_DEPLOYER_KEY:?set ALAJO_DEPLOYER_KEY in the environment}"

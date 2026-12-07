@@ -1,6 +1,6 @@
 # Alajo against the TapeOut Accelerate field
 
-Read on 7 Dec 2026 (Lagos time). Sources: the official X Layer TapeOut Accelerate page and its rules (see `/workspace/hackathons/Project-TapeOut.md`), about 15 GitHub searches across roughly 290 public repos, the tapeout.link news hub, the two X Layer TapeOut live streams, and live screenshots of rival sites taken today (`docs/study/rivals/*.png`). The submission list itself is a private Google Form, so "the field" means every public entry we could reach, about 150.
+Read on 7 Dec 2026 (Lagos time). Sources: the official X Layer TapeOut Accelerate page and its rules (see `/workspace/hackathons/Project-TapeOut.md`), about 15 GitHub searches across roughly 290 public repos, the tapeout.link news hub, the two X Layer TapeOut live streams, and live screenshots of rival sites taken today (`notes/study/rivals/*.png`). The submission list itself is a private Google Form, so "the field" means every public entry we could reach, about 150.
 
 There are no past winners: this is the first TapeOut Accelerate. The closest signal of taste is what X Layer put on stage: Ember World (a playable game), Laika (an AI character), TapeLaunch (a revenue product in one step), and later TapeFly, TapeUP, TapeLiquid, YouTape and AntNestWars. Every one of them is something a person uses, not a technique.
 

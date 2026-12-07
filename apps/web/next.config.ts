@@ -4,6 +4,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   agentRules: false,
   devIndicators: false,
+  transpilePackages: ["@alajo/chain"],
 } as NextConfig;
 
 export default config;

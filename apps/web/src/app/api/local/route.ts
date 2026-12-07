@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { encodeFunctionData, keccak256, encodeAbiParameters, type Address } from "viem";
-import { alajoCirclesAbi, erc20Abi } from "@/lib/alajo/abi";
-import local from "@/lib/alajo/data/local.json";
-import seed from "@/lib/alajo/data/local-seed.json";
+import { alajoCirclesAbi, erc20Abi } from "@alajo/chain/abi";
+import local from "@alajo/chain/data/local.json";
+import seed from "@alajo/chain/data/local-seed.json";
 import { LOCAL, upstream } from "@/lib/server/rpc";
 
 export const dynamic = "force-dynamic";

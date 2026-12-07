@@ -2,7 +2,7 @@
 
 /*
  * Alajo, market day. One confident orange (ajo orange), grounded cocoa and shea neutrals,
- * green only for paid, red only for missed. Light first, dark follows the OS.
+ * green only for paid, red only for missed. Light and dark are set on <html data-theme> before first paint (light, dark or follow the device).
  * Every colour is a variable so a slab can flip its own text tokens and nothing inside it turns invisible.
  */
 :root {
@@ -25,8 +25,7 @@
   --missed: #b81f35;
   --shadow: 0 1px 2px rgba(30, 23, 18, 0.05), 0 10px 30px -18px rgba(30, 23, 18, 0.22);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
     color-scheme: dark;
     --paper: #120e0b;
     --sand: #1d1712;
@@ -45,7 +44,6 @@
     --paid: #4cc27e;
     --missed: #ff6b7c;
     --shadow: none;
-  }
 }
 
 @theme inline {
@@ -95,7 +93,7 @@ body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit
   .slab-night { border-radius: 16px; background: var(--night); color: #faf3ea;
     --ink: #faf3ea; --ink-2: #d9ccbf; --ink-3: #b3a395; --line: rgba(250, 240, 230, 0.12); --line-2: rgba(250, 240, 230, 0.24);
     --sand: rgba(250, 240, 230, 0.06); --card: rgba(250, 240, 230, 0.05); --paid: #5fd08f; --missed: #ff8190; --ember: #ffa36a; --wash: rgba(255, 122, 47, 0.16); }
-  @media (prefers-color-scheme: dark) { .slab-night { border: 1px solid rgba(250, 240, 230, 0.08); } }
+  :root[data-theme="dark"] .slab-night { border: 1px solid rgba(250, 240, 230, 0.08); }
 
   /* Actions: squared, never pills */
   .act { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 48px; padding: 0 1.25rem; border-radius: 8px;
@@ -147,6 +145,10 @@ body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit
 /* Logo: the orange segment steps round the ring the way the pot does */
 @keyframes seg-step { 0%, 12.4% { fill: var(--orange); } 12.5%, 100% { fill: currentColor; } }
 .alajo-seg { animation: seg-step 6.4s steps(1, end) infinite; }
+
+/* Onboarding: the art area shrinks with short screens so the actions never leave the viewport. */
+.fit-art > svg, .fit-art > figure > svg { height: 100%; width: auto; max-width: 100% !important; }
+.fit-art > figure { display: flex; height: 100%; justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) {
   .in-up, .live-dot, .spin-slow, .sk, .alajo-seg { animation: none !important; }

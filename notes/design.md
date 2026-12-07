@@ -2,7 +2,7 @@
 
 Built from scratch for Alajo on 7 Dec 2026. Nothing is shared with any other product: no fonts, colours, components, logo or layouts carried over.
 
-## What we took from the best (measured, `docs/study/values.json` and screenshots)
+## What we took from the best (measured, `notes/study/values.json` and screenshots)
 
 | Product | Measured | Value we took |
 | --- | --- | --- |

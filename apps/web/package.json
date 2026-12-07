@@ -1,5 +1,5 @@
 {
-  "name": "alajo",
+  "name": "@alajo/web",
   "version": "0.1.0",
   "private": true,
   "author": "XElvolution",
@@ -10,7 +10,6 @@
     "start": "next start --port 3490",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "bun test test",
     "seed:local": "bun scripts/seed-local.ts"
   },
   "dependencies": {
@@ -19,7 +18,8 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",
-    "viem": "^2.40.0"
+    "viem": "^2.40.0",
+    "@alajo/chain": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4",

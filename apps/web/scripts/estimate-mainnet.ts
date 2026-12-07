@@ -7,7 +7,7 @@
  */
 import { createPublicClient, encodeAbiParameters, encodeDeployData, encodeFunctionData, formatEther, http, keccak256, parseAbi, type Address, type Hex } from "viem";
 import { readFileSync, writeFileSync } from "node:fs";
-import { alajoCirclesAbi, erc20Abi } from "../src/lib/alajo/abi";
+import { alajoCirclesAbi, erc20Abi } from "@alajo/chain/abi";
 
 const FORK = process.env.ALAJO_RPC_URL || "http://127.0.0.1:8546";
 const MAINNET = "https://rpc.xlayer.tech";
@@ -53,7 +53,7 @@ async function run() {
       await rpc("anvil_setBalance", [a, "0x" + (10n ** 18n).toString(16)]);
     }
     // ---- deploy: mint components, tape out, deploy the contract
-    const sheet = JSON.parse(readFileSync(new URL("../src/lib/alajo/data/alajo.netlist.json", import.meta.url), "utf8"));
+    const sheet = JSON.parse(readFileSync(new URL("../../../packages/chain/src/data/alajo.netlist.json", import.meta.url), "utf8"));
     const tr = (await fork.readContract({ address: CPU, abi: cpuAbi, functionName: "transistors" })) as Address;
     const [mintPrice, protocolFee, tapeFee] = await Promise.all([
       main.readContract({ address: tr, abi: trAbi, functionName: "mintPrice" }),
@@ -64,7 +64,7 @@ async function run() {
     await send("Mint 24 LATCH", deployer, tr, encodeFunctionData({ abi: trAbi, functionName: "mint", args: [1n, BigInt(sheet.latch)] }), BigInt(sheet.latch) * mintPrice + protocolFee);
     const chipId = (await fork.readContract({ address: CPU, abi: cpuAbi, functionName: "nextId" })) as bigint;
     await send("Tape out the Alajo chip", deployer, CPU, encodeFunctionData({ abi: cpuAbi, functionName: "tapeout", args: [sheet.hex, 8, 15] }), tapeFee);
-    const art = JSON.parse(readFileSync(new URL("../../contracts/out/AlajoCircles.sol/AlajoCircles.json", import.meta.url), "utf8"));
+    const art = JSON.parse(readFileSync(new URL("../../../contracts/out/AlajoCircles.sol/AlajoCircles.json", import.meta.url), "utf8"));
     const dep = await send("Deploy AlajoCircles", deployer, null, encodeDeployData({ abi: alajoCirclesAbi, bytecode: art.bytecode.object, args: [CPU, chipId, deployer, 50] }));
     const C = dep.contractAddress as Address;
     const deployLines = lines.length;
@@ -110,7 +110,7 @@ async function run() {
       circleRun: { gas: Number(f.gas), totalOkb: formatEther(f.okb) },
       total: { okb: formatEther(d.okb + f.okb), withTenfoldGasHeadroomOkb: formatEther((d.gas + f.gas) * gasPrice * 10n + d.value) },
     };
-    writeFileSync(new URL("../../ops/mainnet-estimate.json", import.meta.url), JSON.stringify(out, null, 2) + "\n");
+    writeFileSync(new URL("../../../contracts/ops/mainnet-estimate.json", import.meta.url), JSON.stringify(out, null, 2) + "\n");
     for (const s of out.steps) console.log(`${s.step.padEnd(46)} ${String(s.gas).padStart(10)} gas  ${s.costOkb} OKB`);
     console.log("deploy", out.deploy, "\ncircle", out.circleRun, "\ntotal", out.total, "\ngas price", gasPrice.toString(), "wei");
   } finally {

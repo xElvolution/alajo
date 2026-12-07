@@ -1,5 +1,5 @@
 import { createPublicClient, createWalletClient, custom, encodeFunctionData, http, parseAbiItem, type Address, type Hex, type PublicClient } from "viem";
-import { alajoCirclesAbi, circuitsAbi, erc20Abi } from "./abi";
+import { alajoCirclesAbi, circuitsAbi, erc20Abi } from "@alajo/chain/abi";
 import { decodeState, hasBit, projectOrder, type ChipState } from "./chip";
 import { DEPLOYMENT, IS_LOCAL, RPC_PATH } from "./network";
 
@@ -181,7 +181,7 @@ const EV = {
 export async function activity(id: bigint): Promise<ActivityItem[]> {
   const c = dep();
   const client = publicClient();
-  const fromBlock = BigInt((await import("./data/local.json")).block ?? 0);
+  const fromBlock = BigInt((await import("@alajo/chain/data/local.json")).block ?? 0);
   const get = <E extends (typeof EV)[keyof typeof EV]>(event: E) =>
     client.getLogs({ address: c.circles, event, args: { id } as never, fromBlock });
   const [j, s, co, sl, po, rc, fi, bw] = await Promise.all([

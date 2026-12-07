@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { themeScript } from "@/lib/theme";
 
 /** Archivo (stretched) for headlines and figures, Hanken Grotesk for text, JetBrains Mono for chip bits and hashes. */
 const wide = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
@@ -19,7 +20,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: light)", color: "#faf6f0" },
     { media: "(prefers-color-scheme: dark)", color: "#120e0b" },
   ],
-  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -27,7 +27,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${wide.variable} ${text.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${wide.variable} ${text.variable} ${mono.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body><Providers>{children}</Providers></body>
     </html>
   );

@@ -1,5 +1,5 @@
 import "server-only";
-import seed from "@/lib/alajo/data/local-seed.json";
+import seed from "@alajo/chain/data/local-seed.json";
 
 export const UPSTREAM = process.env.ALAJO_RPC_URL || "http://127.0.0.1:8546";
 export const LOCAL = process.env.NEXT_PUBLIC_ALAJO_NETWORK !== "xlayer";

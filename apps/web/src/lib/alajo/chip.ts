@@ -1,4 +1,4 @@
-import netlist from "./data/alajo.netlist.json";
+import netlist from "@alajo/chain/data/alajo.netlist.json";
 
 /**
  * Decoding of the Alajo chip's state and outputs, and a TAP-02 evaluator of the exact netlist that is taped out.

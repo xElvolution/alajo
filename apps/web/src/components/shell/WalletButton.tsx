@@ -4,15 +4,13 @@ import { useWallet } from "@/lib/alajo/wallet";
 import { useTokenBalance } from "@/lib/alajo/hooks";
 import { fmtToken, shortAddr } from "@/lib/alajo/format";
 import { IS_LOCAL } from "@/lib/alajo/network";
-import { faucet } from "@/lib/alajo/local";
-import { Button, DataNote, Item, Sheet } from "@/components/ui/kit";
+import { Button } from "@/components/ui/kit";
+import { WalletSheet } from "./WalletSheet";
 
 export function WalletButton() {
-  const { wallet, connect, connecting, disconnect, error } = useWallet();
+  const { wallet, connect, connecting } = useWallet();
   const bal = useTokenBalance();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
   if (!wallet) {
     return <Button size="sm" tone="ink" onClick={connect} disabled={connecting}>{connecting ? "Connecting" : IS_LOCAL ? "Use test wallet" : "Connect wallet"}</Button>;
   }
@@ -22,26 +20,7 @@ export function WalletButton() {
         <span className="num">{bal.data != null ? fmtToken(bal.data) : shortAddr(wallet.address)}</span>
         {bal.data != null && <span className="text-[12.5px] font-semibold text-ink-3">USDT0</span>}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Your wallet">
-        <div className="divide-y divide-line">
-          <Item label="Address" value={
-            <button className="mono underline decoration-line-2 underline-offset-4" onClick={async () => { await navigator.clipboard?.writeText(wallet.address); setCopied(true); setTimeout(() => setCopied(false), 1400); }}>
-              {copied ? "Copied" : shortAddr(wallet.address)}
-            </button>} />
-          <Item label="USDT0 balance" value={bal.data != null ? fmtToken(bal.data) : "…"} strong />
-          <Item label="Kind" value={wallet.kind === "local" ? "Test wallet on this machine" : "Browser wallet"} />
-        </div>
-        <DataNote className="mt-3" />
-        {error && <p className="mt-3 text-[14px] text-missed">{error}</p>}
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          {IS_LOCAL && (
-            <Button tone="ink" full disabled={busy} onClick={async () => { setBusy(true); try { await faucet(); await bal.refresh(); } finally { setBusy(false); } }}>
-              {busy ? "Sending" : "Add 200 test USDT0"}
-            </Button>
-          )}
-          <Button tone="line" full onClick={() => { disconnect(); setOpen(false); }}>Disconnect</Button>
-        </div>
-      </Sheet>
+      <WalletSheet open={open} onClose={() => setOpen(false)} />
     </>
   );
 }

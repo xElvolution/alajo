@@ -1,4 +1,4 @@
-// node --test circuit/alajo.test.mjs
+// node --test contracts/circuit/alajo.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCircles, useTx } from "@/lib/alajo/hooks";
 import { useWallet } from "@/lib/alajo/wallet";
@@ -22,6 +22,7 @@ type Filter = "open" | "mine" | "running";
 export default function Circles() {
   const { data, loading, error } = useCircles();
   const [sheet, setSheet] = useState(false);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("start") === "1") setSheet(true); }, []);
   const mine = useMemo(() => (data ?? []).filter((c) => c.me), [data]);
   const joinable = useMemo(() => (data ?? []).filter((c) => !c.me && c.phase === "open"), [data]);
   const others = useMemo(() => (data ?? []).filter((c) => !c.me && c.phase !== "open"), [data]);

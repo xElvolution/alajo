@@ -6,7 +6,7 @@ import { CHIP, OP, decodeOutputs, decodeState, packInput, type ChipOutputs } fro
 import { DEPLOYMENT } from "@/lib/alajo/network";
 import { friendlyError } from "@/lib/alajo/errors";
 import { shortAddr } from "@/lib/alajo/format";
-import proof from "@/lib/alajo/data/proof.json";
+import proof from "@alajo/chain/data/proof.json";
 import { Button, DataNote, ErrorLine, Heading, Item, Skeleton, cx } from "@/components/ui/kit";
 import { ChipPackage } from "@/components/art/ChipPackage";
 

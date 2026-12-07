@@ -12,8 +12,8 @@
  */
 import { createPublicClient, encodeAbiParameters, encodeFunctionData, http, keccak256, type Address, type Hex } from "viem";
 import { writeFileSync } from "node:fs";
-import { alajoCirclesAbi, erc20Abi } from "../src/lib/alajo/abi";
-import local from "../src/lib/alajo/data/local.json";
+import { alajoCirclesAbi, erc20Abi } from "@alajo/chain/abi";
+import local from "@alajo/chain/data/local.json";
 
 const RPC = process.env.ALAJO_RPC_URL || "http://127.0.0.1:8546";
 const USDT0 = "0x779Ded0c9e1022225f8E0630b35a9b54bE713736" as Address;
@@ -76,7 +76,7 @@ async function main() {
   // 2: Market traders stays open with three seats taken
   for (const m of [MEMBERS[6], MEMBERS[7]]) await call(m, "join", [two]);
 
-  writeFileSync(new URL("../src/lib/alajo/data/local-seed.json", import.meta.url), JSON.stringify({ user: USER, members: MEMBERS.filter((m) => m !== USER), circles: { friday: Number(one), open: Number(two), missed: Number(three) }, note: "Written by scripts/seed-local.ts" }, null, 2) + "\n");
+  writeFileSync(new URL("../../../packages/chain/src/data/local-seed.json", import.meta.url), JSON.stringify({ user: USER, members: MEMBERS.filter((m) => m !== USER), circles: { friday: Number(one), open: Number(two), missed: Number(three) }, note: "Written by scripts/seed-local.ts" }, null, 2) + "\n");
   console.log("seeded circles", one, two, three, "user", USER);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

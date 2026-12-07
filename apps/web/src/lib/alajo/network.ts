@@ -1,5 +1,5 @@
 import type { Address } from "viem";
-import local from "./data/local.json";
+import local from "@alajo/chain/data/local.json";
 
 /**
  * Where the app runs.

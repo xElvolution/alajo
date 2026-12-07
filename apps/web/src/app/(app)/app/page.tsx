@@ -9,6 +9,8 @@ import { DEPLOYMENT } from "@/lib/alajo/network";
 import type { CircleView } from "@/lib/alajo/client";
 import { CircleRing, ringSeats } from "@/components/art/CircleRing";
 import { CircleRows, OpenSeatCard } from "@/components/circles/CircleRows";
+import { QuickGrid } from "@/components/home/QuickGrid";
+import { featureCtx } from "@/lib/features";
 import { Arrow, Button, ButtonLink, DataNote, Empty, ErrorLine, Heading, Skeleton } from "@/components/ui/kit";
 
 /** The circle that needs the user next: a payment due first, then the soonest payout. */
@@ -37,14 +39,19 @@ export default function Home() {
     if (!wallet && !window.localStorage.getItem(ONBOARDED_KEY)) router.replace("/onboarding");
   }, [wallet, router]);
 
+  const ctx = useMemo(() => featureCtx(data), [data]);
+
   if (!wallet) {
     return (
-      <Empty
+      <div>
+      <QuickGrid ctx={ctx} />
+      <Empty className="mt-8"
         art={<div className="w-[132px]"><CircleRing size={132} labels={false} seats={Array.from({ length: 8 }, (_, i) => ({ state: i < 3 ? "collected" : i === 3 ? "next" : "plain" }))} /></div>}
         title="Your circles live here"
         body="Use a wallet to see your seats, what you owe this round and when the pot comes to you."
         action={<Button onClick={connect} disabled={connecting}>{connecting ? "Connecting" : "Use test wallet"}</Button>}
       />
+      </div>
     );
   }
 
@@ -66,7 +73,9 @@ export default function Home() {
       </div>
       <ErrorLine message={error} className="mt-5" />
 
-      <div className="mt-7">
+      <div className="mt-6"><QuickGrid ctx={ctx} /></div>
+
+      <div className="mt-6">
         {loading && !data ? (
           <div className="slab-orange h-[300px] p-7"><Skeleton className="h-5 w-40" /><Skeleton className="mt-5 h-16 w-56" /></div>
         ) : focus ? (
