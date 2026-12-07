@@ -3,6 +3,7 @@ import { Archivo, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { themeScript } from "@/lib/theme";
+import { SITE_URL } from "@/lib/links";
 
 const wide = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const text = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
@@ -11,6 +12,9 @@ const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"],
 export const metadata: Metadata = {
   title: "Alajo · The savings circle nobody can run off with",
   description: "Ajo and esusu with no collector. Payout order, payments and penalties run in a TapeOut circuit on X Layer, paid in USDT0.",
+  metadataBase: new URL(SITE_URL),
+  openGraph: { type: "website", siteName: "Alajo", url: SITE_URL, title: "Alajo · The savings circle nobody can run off with", description: "Ajo and esusu with no collector. Payout order, payments and penalties run in a TapeOut circuit on X Layer, paid in USDT0." },
+  twitter: { card: "summary", title: "Alajo · The savings circle nobody can run off with", description: "Ajo and esusu with no collector. Payout order, payments and penalties run in a TapeOut circuit on X Layer, paid in USDT0." },
   icons: { icon: "/icon.svg" },
 };
 
