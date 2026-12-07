@@ -39,7 +39,7 @@ export default function Transparency() {
         ["Did the chip really decide this payout?", <>Take the state before the close and call the processor&apos;s <code key="d">step</code> with a close input. The outputs match the <code key="e">RoundClosed</code> event.</>],
         ["Who has paid this round?", <>Byte 2 of the state in <code key="f">getCircle</code>, or the <code key="g">Contributed</code> events for the round.</>],
         ["Where did the fee go?", <>The <code key="h">PaidOut</code> event and the token transfer to <code key="i">treasury</code>.</>],
-        ["Can anyone change the rules?", "The chip cannot be edited. The contract source is verified on the explorer once deployed: no pause, fee capped at 1%, and any upgrade shows up in pendingImplementation and waits 48 hours before it can apply."],
+        ["Can anyone change the rules?", "The chip cannot be edited. The contract source is verified on Sourcify: no pause, fee capped at 1%, and any upgrade shows up in pendingImplementation and waits 48 hours before it can apply."],
       ]} />
       <p>Transactions and contract reads are on the <a href={XLAYER.explorer} target="_blank" rel="noreferrer">X Layer explorer</a>. Addresses are on the <Link href="/contracts">Contracts</Link> page.</p>
 

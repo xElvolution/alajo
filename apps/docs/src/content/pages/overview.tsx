@@ -32,7 +32,7 @@ export default function Overview() {
         <li><Link href="/contracts">Contracts</Link>: addresses and the contract interface.</li>
       </ul>
       <Note tone="warn">
-        <strong>Status.</strong> The contracts are written, tested and the chip is proven. The X Layer mainnet deployment has not happened yet, so the <Link href="/contracts">Contracts</Link> page shows Alajo&apos;s own addresses as not deployed. Until then the <a href={APP_URL + "/app"}>app</a> is open to look around and says on every screen that it is not live on X Layer yet.
+        <strong>Status.</strong> Alajo is live on X Layer mainnet. The <Link href="/contracts">Contracts</Link> page lists the AlajoCircles proxy (0x9A3C6ae766C61B07BAA16e402cF32EF23a013Ca0), its implementation, the owner, the treasury and chip id 27, and the <a href={APP_URL + "/app"}>app</a> reads circles from chain.
       </Note>
     </>
   );

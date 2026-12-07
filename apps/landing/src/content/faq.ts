@@ -8,5 +8,5 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "Can Alajo change the rules or freeze my circle?", a: "The rules are a circuit taped out on TapeOut, which nobody can edit. The contract is upgradeable, but every upgrade is announced on chain and waits 48 hours in public before it can apply. The fee is capped at 1% in code, and there is no pause switch." },
   { q: "What does it cost?", a: "0.5% of each pot, taken at payout. The contract refuses any fee above 1%. You also pay a small amount of OKB as network gas on X Layer." },
   { q: "Which wallet and token do I need?", a: "Any wallet that works on X Layer, such as OKX Wallet, with USDT0 for contributions and a little OKB for gas." },
-  { q: "Is it live?", a: "The contracts are written, tested and proven, and the mainnet deployment is the next step. Until then the app is open to look around and says on every screen that it is not live on X Layer yet. The documentation lists contract addresses as soon as they exist." },
+  { q: "Is it live?", a: "Yes. Alajo is live on X Layer mainnet. The AlajoCircles proxy is 0x9A3C6ae766C61B07BAA16e402cF32EF23a013Ca0 and the chip is id 27 on the TapeOut processor. The docs Contracts page lists every address with its explorer link." },
 ];

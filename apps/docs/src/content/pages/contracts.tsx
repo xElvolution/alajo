@@ -6,12 +6,14 @@ export default function Contracts() {
   const d = DEPLOYED;
   return (
     <>
-      <p>All contracts are on X Layer mainnet (chain id {XLAYER.chainId}). Alajo&apos;s own addresses appear here as soon as they are deployed; until then they are shown as not deployed.</p>
+      <p>All contracts are on X Layer mainnet (chain id {XLAYER.chainId}). Alajo&apos;s own addresses are listed below with their explorer links.</p>
       {!d && <Note tone="warn">Alajo has not been deployed to X Layer mainnet yet. The TapeOut and USDT0 contracts below are live third-party contracts that Alajo will use.</Note>}
 
       <h2 id="alajo">Alajo</h2>
       <div className="mt-3 border-t border-rule">
-        <Address name="AlajoCircles" note="Holds contributions and bonds, runs every beat through the chip." value={d?.circles ?? null} href={d ? addressUrl(d.circles) : undefined} />
+        <Address name="AlajoCircles (proxy)" note="The address apps use. Holds contributions and bonds, runs every beat through the chip." value={d?.circles ?? null} href={d ? addressUrl(d.circles) : undefined} />
+        <Address name="AlajoCircles implementation" note="The logic behind the proxy. Upgradeable only through the public 48 hour timelock." value="0xb223E59b48E559830E23390ff90aB96572B989d3" href={addressUrl("0xb223E59b48E559830E23390ff90aB96572B989d3")} />
+        <Address name="Owner" note="Sets the treasury and the fee (capped at 1%) and can propose upgrades, which wait 48 hours." value="0xcB2863eb710eF1b78F709915D74A8cFb7de47BD9" href={addressUrl("0xcB2863eb710eF1b78F709915D74A8cFb7de47BD9")} />
         <Address name="Alajo chip id" note={`Circuit id on the processor: ${CHIP_INFO.nand} NAND, ${CHIP_INFO.latch} LATCH.`} value={d && d.chipId > 0n ? d.chipId.toString() : null} />
         <Address name="Treasury" note={`Receives the ${(d?.feeBps ?? RULES.defaultFeeBps) / 100}% circle fee.`} value={d?.treasury ?? null} href={d ? addressUrl(d.treasury) : undefined} />
       </div>

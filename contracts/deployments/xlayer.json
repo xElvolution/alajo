@@ -1,0 +1,12 @@
+{
+  "block": 77918268,
+  "chainId": 196,
+  "chipId": 27,
+  "circles": "0x9A3C6ae766C61B07BAA16e402cF32EF23a013Ca0",
+  "cpu": "0xAa13ae45b0B2D52f210Ad7Ef12997113a0ebAF21",
+  "feeBps": 50,
+  "implementation": "0xb223E59b48E559830E23390ff90aB96572B989d3",
+  "owner": "0xcB2863eb710eF1b78F709915D74A8cFb7de47BD9",
+  "proxy": "0x9A3C6ae766C61B07BAA16e402cF32EF23a013Ca0",
+  "treasury": "0xcB2863eb710eF1b78F709915D74A8cFb7de47BD9"
+}

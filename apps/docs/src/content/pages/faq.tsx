@@ -10,7 +10,7 @@ const QA: { id: string; q: string; a: React.ReactNode }[] = [
   { id: "backer", q: "Can someone else post my bond?", a: "Yes. Name their wallet as your backer, send them the link, and they post the bond from their own wallet. You hold the seat and collect the pot. Missed rounds come out of their bond, and what is left goes back to them." },
   { id: "wallet", q: "Which wallet and tokens do I need?", a: "A wallet that works on X Layer, such as OKX Wallet, USDT0 for contributions and bonds, and a little OKB for gas." },
   { id: "size", q: "How big can a circle be?", a: "2 to 8 seats. The chip keeps one bit per seat in each of its three registers." },
-  { id: "live", q: "Is Alajo on mainnet?", a: "Not yet. The contracts are tested and the chip is proven; the mainnet deployment is pending. Until then the app is open to look around and says on every screen that it is not live on X Layer yet." },
+  { id: "live", q: "Is Alajo on mainnet?", a: "Yes. Alajo is live on X Layer mainnet. The AlajoCircles proxy is 0x9A3C6ae766C61B07BAA16e402cF32EF23a013Ca0, its implementation is 0xb223E59b48E559830E23390ff90aB96572B989d3, and the chip is id 27. The Contracts page lists them with explorer links." },
 ];
 
 export default function Faq() {
