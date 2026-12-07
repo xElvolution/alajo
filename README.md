@@ -97,7 +97,7 @@ The three apps are independent Next.js projects in one Bun workspace. They share
 | `forge test` | contract unit tests and fuzzing (netlist vs model, whole circle invariants: money conserved, everyone collects once) | 14 pass |
 | `forge test --match-contract SeatsTest` | bond cover (the 8 seat walk away at 1 and 7 shares, any seat walking away at any size, random misses) and family seats (naming, posting, slash from the backer's bond, paying for a member, refund, money conserved) | 10 pass |
 | `forge test --match-path test/Fork.t.sol --fork-url https://rpc.xlayer.tech` | real processor vs our evaluator, a full circle with real USDT0 | 2 pass |
-| `python3 qa/e2e.py` | pay, close and receive, payout receipt, join, chip step, create circle, at 390 and 1280 | 9 pass |
+| `python3 qa/e2e.py` | pay, close and receive, payout receipt, back a seat from the member's link, name a backer and get seated by them, join, chip step, create circle, at 390 and 1280 | 12 pass |
 | `python3 qa/gate.py BASE OUT ROUTES` | every route of each app at 390 and 1280, OS dark and light: contrast, invisible text, overlap, under nav, voids, overflow, copy | web 68, landing 12, docs 36 pass |
 
 ## Gas and cost on X Layer mainnet
