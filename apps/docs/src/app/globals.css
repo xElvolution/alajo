@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/*
+ * Alajo Docs. A dark reading room: graphite surfaces, cool ink, one sky accent for links and focus.
+ * Independent of the app and the site; nothing here is shared with them.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --panel: #10141a;
+  --panel-2: #151a21;
+  --text: #e7eaee;
+  --text-2: #b4bcc6;
+  --text-3: #8b95a1;
+  --rule: #1d232c;
+  --rule-2: #2a323d;
+  --link: #7cc7f5;
+  --code: #d7e3f0;
+  --ok: #6fd3a0;
+  --warn: #f2c46d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-rule: var(--rule);
+  --color-rule-2: var(--rule-2);
+  --color-link: var(--link);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html { background: var(--bg); color: var(--text); }
+body { font-family: var(--font-sans); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; min-height: 100dvh; overflow-x: hidden; }
+::selection { background: rgba(124, 199, 245, 0.3); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+
+.prose-docs h2 { font-size: 1.45rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: var(--text); margin-top: 3rem; padding-top: 0.25rem; scroll-margin-top: 88px; }
+.prose-docs h3 { font-size: 1.08rem; font-weight: 600; color: var(--text); margin-top: 1.9rem; scroll-margin-top: 88px; }
+.prose-docs p { color: var(--text-2); margin-top: 0.9rem; max-width: 72ch; }
+.prose-docs ul, .prose-docs ol { color: var(--text-2); margin-top: 0.9rem; padding-left: 1.25rem; max-width: 72ch; }
+.prose-docs ul { list-style: disc; }
+.prose-docs ol { list-style: decimal; }
+.prose-docs li { margin-top: 0.4rem; }
+.prose-docs li::marker { color: var(--text-3); }
+.prose-docs strong { color: var(--text); font-weight: 600; }
+.prose-docs a { color: var(--link); text-decoration: underline; text-decoration-color: rgba(124, 199, 245, 0.35); text-underline-offset: 3px; }
+.prose-docs a:hover { text-decoration-color: var(--link); }
+.prose-docs code:not(pre code) { font-family: var(--font-mono); font-size: 0.86em; color: var(--code); background: var(--panel-2); border: 1px solid var(--rule); border-radius: 5px; padding: 0.08em 0.36em; overflow-wrap: anywhere; }
+.prose-docs table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+.prose-docs th { text-align: left; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--rule-2); padding: 0.55rem 0.75rem 0.55rem 0; }
+.prose-docs td { color: var(--text-2); border-bottom: 1px solid var(--rule); padding: 0.55rem 0.75rem 0.55rem 0; vertical-align: top; }
+.prose-docs dl dt { color: var(--text); font-weight: 600; margin-top: 1.1rem; }
+.prose-docs dl dd { color: var(--text-2); margin-top: 0.2rem; max-width: 72ch; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
