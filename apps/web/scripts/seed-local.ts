@@ -8,7 +8,8 @@
  *                          backer posted the bond. Round 1 paid in full, seat 3 missed round 2 (slashed from the
  *                          backer's bond, moved back). Round 3: every other seat has paid, the user (seat 4) has
  *                          not. The user's payment is the last one, so it closes the round and pays the user.
- *  2  "Market traders"   6 seats, 25 USDT0 weekly, bond 125. Three seats taken, open to join.
+ *  2  "Market traders"   6 seats, 25 USDT0 weekly, bond 125. Three seats taken, open to join. Member 0x…b05 has
+ *                          named the user as backer, so the user can post that bond from /circle/2/back.
  *  3  "Office circle"    4 seats, 20 USDT0 every 2 weeks, bond 60. The user missed round 1 and was moved back.
  *
  * usage: ALAJO_RPC_URL=http://127.0.0.1:8546 bun scripts/seed-local.ts
@@ -82,6 +83,7 @@ async function main() {
 
   // 2: Market traders stays open with three seats taken
   for (const m of [MEMBERS[6], MEMBERS[7]]) await call(m, "join", [two]);
+  await call(MEMBERS[4], "nameBacker", [two, USER]); // asks the user to back their seat: open /circle/2/back?member=<seat holder>
 
   writeFileSync(new URL("../../../packages/chain/src/data/local-seed.json", import.meta.url), JSON.stringify({ user: USER, backer: BACKER, members: MEMBERS.filter((m) => m !== USER), circles: { friday: Number(one), open: Number(two), missed: Number(three) }, note: "Written by scripts/seed-local.ts" }, null, 2) + "\n");
   console.log("seeded circles", one, two, three, "user", USER);

@@ -11,6 +11,8 @@ import { joinCircle } from "@/lib/alajo/client";
 import { fmtPeriod, fmtToken, ordinal, shortAddr } from "@/lib/alajo/format";
 import { faucet } from "@/lib/alajo/local";
 import { DEPLOYMENT, IS_LOCAL } from "@/lib/alajo/network";
+import { roundsCovered, walkAwayExposure } from "@/lib/alajo/bonds";
+import { BackerInvite } from "@/components/circle/BackerInvite";
 
 export default function Join() {
   const { circle: c, refresh } = useCircleCtx();
@@ -29,6 +31,8 @@ export default function Join() {
   const total = c.contribution * BigInt(c.size);
   const fee = (total * BigInt(DEPLOYMENT?.feeBps ?? 0)) / 10_000n;
   const low = bal.data != null && bal.data < c.bond;
+  const exposure = walkAwayExposure(c.size, c.contribution, c.bond);
+  const cover = { full: exposure === 0n, rounds: roundsCovered(c.contribution, c.bond), exposure };
   const ring = Array.from({ length: c.size }, (_, i) => ({ state: i < seat ? "collected" as const : i === seat ? "next" as const : "open" as const }));
 
   return (
@@ -67,6 +71,8 @@ export default function Join() {
           <p className="mt-3 text-[15px] leading-relaxed text-ink-2">Seat order is payout order. Seat {seat + 1} locks you in {ordinal(seat + 1)}, as long as you pay every round on time.</p>
           <div className="mt-6 divide-y divide-line border-y border-line">
             <Item label="Lock now as your bond" value={`${fmtToken(c.bond)} USDT0`} hint="Comes back at the end, less any missed shares" />
+            <Item label="Bond cover" value={cover.full ? "Full" : `${cover.rounds} of ${c.size - 1} rounds`} tone={cover.full ? "paid" : "missed"}
+              hint={cover.full ? "Every seat that pays every round collects a whole pot" : `If the first collector stops paying, the rest are short up to ${fmtToken(cover.exposure)} USDT0`} />
             <Item label="Pay each round" value={`${fmtToken(c.contribution)} USDT0`} hint={`${c.size} rounds, ${fmtPeriod(c.period)}`} />
             <Item label="Your pot" value={`${fmtToken(total - fee)} USDT0`} hint={`${c.size} × ${fmtToken(c.contribution, 6, 0)} less the ${(DEPLOYMENT?.feeBps ?? 0) / 100}% fee`} strong />
             <Item label="Your balance" value={bal.data != null ? `${fmtToken(bal.data)} USDT0` : "…"} />
@@ -75,7 +81,7 @@ export default function Join() {
         <div className="border-t border-line bg-sand p-6 sm:p-8">
           <label className="flex cursor-pointer items-start gap-3 text-[14.5px] leading-relaxed text-ink">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--orange)]" />
-            <span>I will pay {fmtToken(c.contribution, 6, 0)} USDT0 every round. If I miss one, my bond covers it and the chip moves me to the back of the line.</span>
+            <span>I will pay {fmtToken(c.contribution, 6, 0)} USDT0 every round. If I miss one, that share comes out of my bond and the chip moves me to the back of the line.</span>
           </label>
           {low && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-missed/30 bg-missed/8 p-3.5">
@@ -89,6 +95,7 @@ export default function Join() {
           <div className="mt-3"><TxNote tx={tx} /></div>
           <DataNote className="mt-4" />
         </div>
+        <BackerInvite circleId={c.id} bond={c.bond} seat={seat} />
       </section>
     </div>
   );

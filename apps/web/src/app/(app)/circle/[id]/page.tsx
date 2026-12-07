@@ -2,6 +2,7 @@
 import { useCircleCtx } from "@/components/circle/CircleContext";
 import { ActivityList } from "@/components/circle/Activity";
 import { LocalPanel } from "@/components/circle/LocalPanel";
+import { BondCover } from "@/components/circle/BondCover";
 import { CircleRing, ringSeats } from "@/components/art/CircleRing";
 import { Ledger, LedgerKey } from "@/components/art/Ledger";
 import { Arrow, ButtonLink, DataNote, ErrorLine, Heading, Item, Skeleton } from "@/components/ui/kit";
@@ -73,6 +74,8 @@ export default function CircleOverview() {
       </div>
 
       <LocalPanel />
+
+      <BondCover c={c} />
 
       <div className="grid gap-10 lg:grid-cols-[auto_1fr] lg:gap-14">
         <section>

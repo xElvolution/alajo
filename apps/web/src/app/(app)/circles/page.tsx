@@ -10,6 +10,7 @@ import { Button, DataNote, Empty, ErrorLine, Heading, Item, Sheet, Skeleton, cx 
 import { CircleRows, OpenSeatCard } from "@/components/circles/CircleRows";
 import { CircleRing } from "@/components/art/CircleRing";
 import { TxNote } from "@/components/circle/TxNote";
+import { walkAwayExposure } from "@/lib/alajo/bonds";
 
 const PERIODS = [
   { label: "Daily", secs: 86400 },
@@ -71,19 +72,24 @@ function CreateSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
   const [amount, setAmount] = useState("10");
   const [seats, setSeats] = useState(5);
   const [period, setPeriod] = useState(PERIODS[1].secs);
+  // bond in shares; null follows the default, N minus 1, as the seat count changes
+  const [bondPick, setBondPick] = useState<number | null>(null);
+  const bondShares = Math.min(bondPick ?? seats - 1, seats - 1);
   const [formErr, setFormErr] = useState<string | null>(null);
 
   const make = useCallback(async () => {
     if (!wallet) throw new Error("no wallet");
     const contribution = parseToken(amount);
-    return createCircle(wallet, { contribution, bond: contribution, periodSecs: period, size: seats, name: name.trim() });
-  }, [wallet, amount, period, seats, name]);
+    return createCircle(wallet, { contribution, bond: contribution * BigInt(bondShares), periodSecs: period, size: seats, name: name.trim() });
+  }, [wallet, amount, period, seats, name, bondShares]);
   const tx = useTx(make);
 
   let contribution = 0n;
   try { contribution = parseToken(amount); } catch { contribution = 0n; }
   const pot = contribution * BigInt(seats);
   const fee = (pot * BigInt(DEPLOYMENT?.feeBps ?? 0)) / 10_000n;
+  const bond = contribution * BigInt(bondShares);
+  const exposure = walkAwayExposure(seats, contribution, bond);
 
   const submit = async () => {
     setFormErr(null);
@@ -132,11 +138,27 @@ function CreateSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
               ))}
             </div>
           </fieldset>
+          <fieldset>
+            <legend className="text-[14px] font-bold text-ink">Bond per seat</legend>
+            <p className="mt-1 text-[13px] leading-snug text-ink-2">Shares each seat locks at the start. Missed rounds are paid from it.</p>
+            <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${Math.max(seats - 1, 1)}, minmax(0, 1fr))` }}>
+              {Array.from({ length: seats - 1 }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" onClick={() => setBondPick(n)} aria-pressed={bondShares === n} aria-label={`${n} ${n === 1 ? "share" : "shares"}`}
+                  className={cx("num h-11 rounded-[7px] text-[15px] font-bold transition-colors", bondShares === n ? "bg-ink text-paper" : "bg-sand text-ink hover:bg-line")}>{n}</button>
+              ))}
+            </div>
+            <div className={cx("mt-3 rounded-[8px] px-3.5 py-3 text-[13.5px] leading-snug", exposure === 0n ? "bg-paid/10 text-ink" : "bg-missed/10 text-ink")}>
+              <span className="font-bold">{fmtToken(bond)} USDT0{bondShares === seats - 1 ? ", full cover." : "."}</span>{" "}
+              {exposure === 0n
+                ? "Even if the first collector stops paying, every seat that keeps paying gets a whole pot."
+                : <>If the first collector stops paying, the others are short up to <span className="num font-bold">{fmtToken(exposure)} USDT0</span> between them. {seats - 1} shares covers it.</>}
+            </div>
+          </fieldset>
           <div className="well flex items-center gap-4 p-4">
             <div className="w-[72px] shrink-0"><CircleRing size={72} labels={false} seats={Array.from({ length: seats }, (_, i) => ({ state: i === 0 ? "next" : "plain" }))} /></div>
             <div className="min-w-0 divide-y divide-line">
               <Item label="Each pot" value={`${fmtToken(pot - fee)} USDT0`} strong />
-              <p className="pt-2 text-[13px] leading-snug text-ink-2">Paid {fmtPeriod(period)} for {seats} rounds after the {(DEPLOYMENT?.feeBps ?? 0) / 100}% fee. Every seat locks one share as a bond. You take seat 1.</p>
+              <p className="pt-2 text-[13px] leading-snug text-ink-2">Paid {fmtPeriod(period)} for {seats} rounds after the {(DEPLOYMENT?.feeBps ?? 0) / 100}% fee. Every seat locks {bondShares} {bondShares === 1 ? "share" : "shares"} as a bond. You take seat 1.</p>
             </div>
           </div>
           <ErrorLine message={formErr} />

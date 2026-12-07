@@ -7,7 +7,7 @@ import { DOCS_URL } from "@/lib/links";
  * the More page shows all of them. A feature that needs a circle is only offered when the member has one,
  * so there are never dead links.
  */
-export type FeatureCtx = { due: CircleView | null; running: CircleView | null; any: CircleView | null };
+export type FeatureCtx = { due: CircleView | null; running: CircleView | null; any: CircleView | null; backed: CircleView | null };
 export type Feature = {
   id: string;
   label: string;
@@ -30,6 +30,7 @@ export const FEATURES: Feature[] = [
   { id: "chip", label: "The chip", desc: "Ask the taped-out chip what it would decide.", icon: "chip", group: "Learn", href: () => "/chip" },
   { id: "record", label: "Record", desc: "Every payment, slash and payout in your circle.", icon: "record", group: "Your circle", href: (c) => (c.running ? `/circle/${c.running.id}/penalty` : null), needs: "Shows once your circle is running" },
   { id: "payout", label: "Payout", desc: "When the pot comes to you and how much, after the fee.", icon: "payout", group: "Your circle", href: (c) => (c.running ? `/circle/${c.running.id}/payout` : null), needs: "Shows once your circle is running" },
+  { id: "backing", label: "Backing", desc: "Seats you back for family and friends: bond left, and paying a round for them.", icon: "backer", group: "Save", href: (c) => (c.backed ? `/circle/${c.backed.id}/back` : null), needs: "Opens from the link a member sends you" },
   { id: "guide", label: "Guide", desc: "How a circle works, in four short steps.", icon: "guide", group: "Learn", href: () => "/onboarding" },
   { id: "settings", label: "Settings", desc: "Theme, wallet and network.", icon: "settings", group: "Account", href: () => "/settings" },
   { id: "docs", label: "Docs", desc: "Rules, the chip, contracts and FAQ.", icon: "docs", group: "Learn", href: () => DOCS_URL, external: true },
@@ -42,5 +43,6 @@ export function featureCtx(list: CircleView[] | null | undefined): FeatureCtx {
     due: running.find((c) => c.me && !c.me.paidThisRound) ?? null,
     running: running[0] ?? null,
     any: running[0] ?? mine[0] ?? null,
+    backed: (list ?? []).find((c) => c.seats.some((s) => s.backedByMe)) ?? null,
   };
 }

@@ -15,6 +15,8 @@ const KNOWN: Record<string, string> = {
   TransferFailed: "The token transfer did not go through. Check your USDT0 balance and approval.",
   Reentrancy: "Please try again.",
   BadChip: "The circuit did not answer as expected.",
+  NotNamed: "This member has not named your wallet as their backer yet.",
+  NotBondOwner: "Only the member or the person who posted this bond can withdraw it.",
   "Circle not found": "This circle does not exist.",
 };
 

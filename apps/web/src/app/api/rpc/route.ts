@@ -14,7 +14,7 @@ type Req = { jsonrpc: "2.0"; id: number | string; method: string; params?: unkno
 /** Plain revert names survive (so the UI can say what the chip refused); everything else is masked. */
 function mask(err: { message?: string; data?: unknown } | undefined) {
   const text = `${err?.message ?? ""} ${typeof err?.data === "string" ? err.data : JSON.stringify(err?.data ?? "")}`;
-  const name = /(BadParams|NotOpen|AlreadyJoined|NotRunning|NotMember|Rejected|TooEarly|NotFinished|NothingToWithdraw|TransferFailed|Reentrancy|BadChip)/.exec(text)?.[1];
+  const name = /(BadParams|NotOpen|AlreadyJoined|NotRunning|NotMember|Rejected|TooEarly|NotFinished|NothingToWithdraw|TransferFailed|Reentrancy|BadChip|NotNamed|NotBondOwner)/.exec(text)?.[1];
   return { code: -32000, message: name ? `reverted: ${name}` : "request failed", errorName: name, data: typeof err?.data === "string" && err.data.startsWith("0x") ? err.data : undefined };
 }
 

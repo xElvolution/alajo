@@ -14,7 +14,7 @@ type Slashed = Extract<ActivityItem, { kind: "slashed" }>;
 export default function Record() {
   const { circle: c, activity, refresh } = useCircleCtx();
   const { wallet } = useWallet();
-  const w = useCallback(async () => { if (!wallet || !c) throw new Error("no wallet"); return withdrawBond(wallet, c.id); }, [wallet, c]);
+  const w = useCallback(async () => { if (!wallet || !c) throw new Error("no wallet"); if (!c.me) throw new Error("no seat"); return withdrawBond(wallet, c.id, c.me.seat); }, [wallet, c]);
   const tx = useTx(w);
   const misses = useMemo(() => (activity ?? []).filter((a): a is Slashed => a.kind === "slashed"), [activity]);
   if (!c) return <div className="card h-[360px]" />;
@@ -31,15 +31,15 @@ export default function Record() {
           {me ? (
             <>
               {me.missed > 0 ? <Tag tone="missed">Penalty applied</Tag> : <Tag tone="paid">Clean record</Tag>}
-              <p className="mt-5 text-[15px] font-semibold text-ink-2">{me.missed > 0 ? "Taken from your bond" : "Your bond, untouched"}</p>
+              <p className="mt-5 text-[15px] font-semibold text-ink-2">{me.missed > 0 ? (me.backer ? "Taken from your backer's bond" : "Taken from your bond") : (me.backer ? "Your backer's bond, untouched" : "Your bond, untouched")}</p>
               <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
                 <span className={`wide-num text-[64px] sm:text-[92px] ${me.missed > 0 ? "text-missed" : "text-ink"}`}>{fmtToken(me.missed > 0 ? taken : me.bondLeft, 6, 0)}</span>
                 <span className="text-[16px] font-bold text-ink-2">USDT0</span>
               </div>
               <p className="mt-3 max-w-[54ch] text-[15.5px] leading-relaxed text-ink-2">
                 {me.missed > 0
-                  ? `You missed ${me.missed === 1 ? `round ${myMisses.map((m) => m.round + 1).join(", ")}` : `${me.missed} rounds`}. Your bond paid your share so the pot stayed whole, and the chip moved you behind every seat with a clean record${place >= 0 ? `. You are now ${ordinal(place + 1)} in line` : ""}.`
-                  : "You have paid every round on time. Your full bond comes back when the circle completes."}
+                  ? `You missed ${me.missed === 1 ? `round ${myMisses.map((m) => m.round + 1).join(", ")}` : `${me.missed} rounds`}. ${me.backer ? "Your backer's bond" : "Your bond"} paid your share, and the chip moved you behind every seat with a clean record${place >= 0 ? `. You are now ${ordinal(place + 1)} in line` : ""}.`
+                  : me.backer ? "You have paid every round on time. The full bond goes back to your backer when the circle completes." : "You have paid every round on time. Your full bond comes back when the circle completes."}
               </p>
             </>
           ) : (
@@ -57,12 +57,12 @@ export default function Record() {
             </div>
             <Meter className="mt-3" value={Number(me.bondLeft)} max={Number(c.bond) || 1} tone={me.missed > 0 ? "missed" : "ink"} />
             {me.bondLeft === 0n && c.phase !== "finished" && (
-              <p className="mt-3 text-[13.5px] font-semibold text-missed">Your bond is used up. Another miss leaves the pot short by your share, and it stays on your record here.</p>
+              <p className="mt-3 text-[13.5px] font-semibold text-missed">The bond is used up. Another miss leaves that round's pot short by your share, and it stays on your record here.</p>
             )}
             {c.phase === "finished" ? (
               <div className="mt-5">
                 <Button full disabled={tx.status === "pending" || me.bondWithdrawn || me.bondLeft === 0n} onClick={async () => { const r = await tx.run(); if (r) await refresh(); }}>
-                  {me.bondWithdrawn ? "Bond withdrawn" : tx.status === "pending" ? "Withdrawing" : `Withdraw ${fmtToken(me.bondLeft)} USDT0`}
+                  {me.bondWithdrawn ? "Bond withdrawn" : tx.status === "pending" ? "Withdrawing" : me.backer ? `Return ${fmtToken(me.bondLeft)} USDT0 to your backer` : `Withdraw ${fmtToken(me.bondLeft)} USDT0`}
                 </Button>
                 <div className="mt-3"><TxNote tx={tx} /></div>
               </div>

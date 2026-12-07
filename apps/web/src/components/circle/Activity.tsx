@@ -17,14 +17,17 @@ function line(a: ActivityItem, c: CircleView | null): { text: string; tone: Tone
     case "joined": return { text: `${who(c, a.seat, a.member)} took seat ${a.seat + 1} and locked the bond`, tone: "plain" };
     case "started": return { text: "Every seat filled. Round 1 began", tone: "chip" };
     case "contributed": return { text: `${who(c, a.seat, a.member)} paid round ${a.round + 1}`, tone: "paid", amount: `+${fmtToken(a.amount)}` };
-    case "slashed": return { text: `${who(c, a.seat, a.member)} missed round ${a.round + 1}. The bond covered it and the seat moved back`, tone: "missed", amount: `${fmtToken(a.amount)} from bond` };
+    case "slashed": return { text: `${who(c, a.seat, a.member)} missed round ${a.round + 1}. The share came from ${c?.seats[a.seat]?.backer ? "the backer's bond" : "the bond"} and the seat moved back`, tone: "missed", amount: `${fmtToken(a.amount)} from bond` };
     case "paidOut": return { text: `Round ${a.round + 1} pot went to ${who(c, a.seat, a.member, true)}`, tone: "pot", amount: fmtToken(a.amount) };
     case "roundClosed": {
       const o = decodeOutputs(a.outputs);
       return { text: `The chip closed round ${a.round + 1}${o.slash ? `, ${popcount(o.slash)} missed` : ", everyone paid"}`, tone: "chip" };
     }
     case "finished": return { text: "Every seat has collected. Bonds are free to withdraw", tone: "chip" };
-    case "bondWithdrawn": return { text: `${who(c, a.seat, a.member)} withdrew the bond`, tone: "plain", amount: fmtToken(a.amount) };
+    case "bondWithdrawn": return { text: c?.seats[a.seat]?.backer ? `What was left of seat ${a.seat + 1}'s bond went back to its backer` : `${who(c, a.seat, a.member)} withdrew the bond`, tone: "plain", amount: fmtToken(a.amount) };
+    case "backed": return { text: `${shortAddr(a.backer)} posted the bond for ${who(c, a.seat, a.member, true)}, a family seat`, tone: "plain", amount: fmtToken(a.amount) };
+    case "paidFor": return { text: `${shortAddr(a.payer)} paid round ${a.round + 1} for ${who(c, a.seat, a.member, true)}`, tone: "paid" };
+    case "bondReturned": return { text: `Bond returned to backer ${shortAddr(a.to)}`, tone: "plain", amount: fmtToken(a.amount) };
   }
 }
 

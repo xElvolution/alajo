@@ -5,12 +5,16 @@ import { DEPLOYMENT, IS_LOCAL, RPC_PATH } from "./network";
 
 // ------------------------------------------------------------------ types
 
+const ZERO = "0x0000000000000000000000000000000000000000" as Address;
+
 export type Phase = "open" | "running" | "finished";
 const PHASES: Phase[] = ["open", "running", "finished"];
 
 export type SeatView = {
   seat: number;
   member: Address;
+  /** who posted the bond for this seat, when it is a backed seat */
+  backer: Address | null;
   bondLeft: bigint;
   received: bigint;
   missed: number;
@@ -20,6 +24,8 @@ export type SeatView = {
   deferred: boolean;
   paidThisRound: boolean;
   isMe: boolean;
+  /** the connected wallet backs this seat */
+  backedByMe: boolean;
 };
 
 export type CircleView = {
@@ -60,7 +66,10 @@ export type ActivityItem =
   | { kind: "paidOut"; block: bigint; tx: Hex; seat: number; member: Address; round: number; amount: bigint; fee: bigint }
   | { kind: "roundClosed"; block: bigint; tx: Hex; round: number; outputs: number }
   | { kind: "finished"; block: bigint; tx: Hex }
-  | { kind: "bondWithdrawn"; block: bigint; tx: Hex; seat: number; member: Address; amount: bigint };
+  | { kind: "bondWithdrawn"; block: bigint; tx: Hex; seat: number; member: Address; amount: bigint }
+  | { kind: "backed"; block: bigint; tx: Hex; seat: number; member: Address; backer: Address; amount: bigint }
+  | { kind: "paidFor"; block: bigint; tx: Hex; seat: number; member: Address; payer: Address; round: number }
+  | { kind: "bondReturned"; block: bigint; tx: Hex; seat: number; to: Address; amount: bigint };
 
 export type Wallet = { address: Address; kind: "local" | "injected" };
 
@@ -107,6 +116,7 @@ export async function readCircle(id: bigint, me?: Address | null): Promise<Circl
   const seats: SeatView[] = seatsRaw.slice(0, Number(raw.joined)).map((s, i) => ({
     seat: i,
     member: s.member,
+    backer: s.backer === ZERO ? null : s.backer,
     bondLeft: s.bondLeft,
     received: s.received,
     missed: Number(s.missed),
@@ -115,6 +125,7 @@ export async function readCircle(id: bigint, me?: Address | null): Promise<Circl
     deferred: hasBit(state.deferred, i),
     paidThisRound: hasBit(state.paid, i),
     isMe: !!meLower && s.member.toLowerCase() === meLower,
+    backedByMe: !!meLower && s.backer !== ZERO && s.backer.toLowerCase() === meLower,
   }));
   const phase = PHASES[Number(raw.phase)];
   const order = phase === "finished" ? [] : projectOrder(state, size);
@@ -151,6 +162,12 @@ export async function listCircles(me?: Address | null): Promise<CircleView[]> {
   return Promise.all(ids.map((id) => readCircle(id, me)));
 }
 
+/** The backer a member has agreed to in an open circle, or null. */
+export async function backerNamed(id: bigint, member: Address): Promise<Address | null> {
+  const b = await publicClient().readContract({ address: dep().circles, abi: alajoCirclesAbi, functionName: "backerNamed", args: [id, member] });
+  return b === ZERO ? null : b;
+}
+
 export async function tokenBalance(owner: Address): Promise<bigint> {
   return publicClient().readContract({ address: dep().token, abi: erc20Abi, functionName: "balanceOf", args: [owner] });
 }
@@ -175,6 +192,9 @@ const EV = {
   roundClosed: parseAbiItem("event RoundClosed(uint256 indexed id, uint8 round, bytes3 state, uint16 outputs, uint64 nextDue)"),
   finished: parseAbiItem("event Finished(uint256 indexed id)"),
   bondWithdrawn: parseAbiItem("event BondWithdrawn(uint256 indexed id, address indexed member, uint8 seat, uint128 amount)"),
+  backed: parseAbiItem("event Backed(uint256 indexed id, address indexed backer, address indexed member, uint8 seat, uint128 bond)"),
+  paidFor: parseAbiItem("event PaidFor(uint256 indexed id, address indexed payer, address indexed member, uint8 seat, uint8 round)"),
+  bondReturned: parseAbiItem("event BondReturned(uint256 indexed id, address indexed to, uint8 seat, uint128 amount)"),
 };
 
 /** Every on-chain event of one circle, oldest first. */
@@ -184,8 +204,9 @@ export async function activity(id: bigint): Promise<ActivityItem[]> {
   const fromBlock = BigInt((await import("@alajo/chain/data/local.json")).block ?? 0);
   const get = <E extends (typeof EV)[keyof typeof EV]>(event: E) =>
     client.getLogs({ address: c.circles, event, args: { id } as never, fromBlock });
-  const [j, s, co, sl, po, rc, fi, bw] = await Promise.all([
+  const [j, s, co, sl, po, rc, fi, bw, bk, pf, br] = await Promise.all([
     get(EV.joined), get(EV.started), get(EV.contributed), get(EV.slashed), get(EV.paidOut), get(EV.roundClosed), get(EV.finished), get(EV.bondWithdrawn),
+    get(EV.backed), get(EV.paidFor), get(EV.bondReturned),
   ]);
   type L = { blockNumber: bigint | null; logIndex: number | null; transactionHash: Hex | null; args: Record<string, unknown> };
   const base = (l: L) => ({ block: l.blockNumber ?? 0n, tx: (l.transactionHash ?? "0x") as Hex, _i: l.logIndex ?? 0 });
@@ -198,6 +219,9 @@ export async function activity(id: bigint): Promise<ActivityItem[]> {
     ...(rc as unknown as L[]).map((l) => ({ ...base(l), kind: "roundClosed" as const, round: Number(l.args.round), outputs: Number(l.args.outputs) })),
     ...(fi as unknown as L[]).map((l) => ({ ...base(l), kind: "finished" as const })),
     ...(bw as unknown as L[]).map((l) => ({ ...base(l), kind: "bondWithdrawn" as const, seat: Number(l.args.seat), member: l.args.member as Address, amount: l.args.amount as bigint })),
+    ...(bk as unknown as L[]).map((l) => ({ ...base(l), kind: "backed" as const, seat: Number(l.args.seat), member: l.args.member as Address, backer: l.args.backer as Address, amount: l.args.bond as bigint })),
+    ...(pf as unknown as L[]).map((l) => ({ ...base(l), kind: "paidFor" as const, seat: Number(l.args.seat), member: l.args.member as Address, payer: l.args.payer as Address, round: Number(l.args.round) })),
+    ...(br as unknown as L[]).map((l) => ({ ...base(l), kind: "bondReturned" as const, seat: Number(l.args.seat), to: l.args.to as Address, amount: l.args.amount as bigint })),
   ];
   items.sort((a, b) => (a.block === b.block ? a._i - b._i : a.block < b.block ? -1 : 1));
   return items.map(({ _i, ...rest }) => { void _i; return rest as ActivityItem; });
@@ -263,8 +287,26 @@ export async function closeRound(wallet: Wallet, id: bigint) {
   return run(wallet, "closeRound", [id]);
 }
 
-export async function withdrawBond(wallet: Wallet, id: bigint) {
-  return run(wallet, "withdrawBond", [id]);
+/** Returns what is left of a seat's bond to whoever posted it (the backer for a backed seat). */
+export async function withdrawBond(wallet: Wallet, id: bigint, seat: number) {
+  return run(wallet, "withdrawBond", [id, seat]);
+}
+
+/** The member agrees to be backed by `backer` (or clears it with null). No money moves. */
+export async function nameBacker(wallet: Wallet, id: bigint, backer: Address | null) {
+  return run(wallet, "nameBacker", [id, backer ?? ZERO]);
+}
+
+/** The named backer takes the next seat for `member` and posts the bond. */
+export async function joinFor(wallet: Wallet, id: bigint, member: Address, bond: bigint) {
+  await ensureAllowance(wallet, bond);
+  return run(wallet, "joinFor", [id, member]);
+}
+
+/** Pays this round's share for `member` from the connected wallet. */
+export async function contributeFor(wallet: Wallet, id: bigint, member: Address, amount: bigint) {
+  await ensureAllowance(wallet, amount);
+  return run(wallet, "contributeFor", [id, member]);
 }
 
 export const explorerTx = (hash: string) => (IS_LOCAL ? null : `${dep().explorer}/tx/${hash}`);
