@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { isAddress, type Address } from "viem";
+import { getAddress, isAddress, type Address } from "viem";
 import { useCircleCtx } from "@/components/circle/CircleContext";
 import { TxNote } from "@/components/circle/TxNote";
 import { Need } from "@/components/circle/Need";
@@ -23,7 +23,7 @@ function Back() {
   const { circle: c } = useCircleCtx();
   const { wallet, connect } = useWallet();
   const q = useSearchParams().get("member");
-  const member = q && isAddress(q) ? (q as Address) : null;
+  const member = q && isAddress(q) ? getAddress(q) : null;
 
   if (!c) return <div className="card h-[360px]" />;
   if (!wallet) return <Need title="Use a wallet to back a seat" body="The bond comes from your wallet, and what is left comes back to it." action={<Button onClick={connect}>Use test wallet</Button>} />;
