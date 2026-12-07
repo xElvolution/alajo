@@ -113,7 +113,7 @@ function Rules() {
       <H title="The rules are a chip" body="Who collects, who has paid and who missed are decided by a circuit taped out on X Layer. Nobody can edit it, including us." />
       <motion.div variants={rise} className="mt-5 max-w-[520px] divide-y divide-line border-y border-line sm:mt-6">
         <Item label="Payout order" value="Seat order, locked when you join" />
-        <Item label="Missed a round" value="Bond covers it, you move back" />
+        <Item label="Missed a round" value="Bond pays your share, you move back" />
         <Item label="The pot" value="Sent in the closing transaction" />
       </motion.div>
     </div>

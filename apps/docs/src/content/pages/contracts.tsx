@@ -37,13 +37,19 @@ export default function Contracts() {
       <Code lang="solidity" title="AlajoCircles">{`function createCircle(address token, uint128 contribution, uint128 bond, uint64 period, uint8 size, string name) returns (uint256 id)
 function join(uint256 id)
 function contribute(uint256 id)
-function closeRound(uint256 id)      // anyone, once the round is due
-function withdrawBond(uint256 id)    // after the circle is finished
+function closeRound(uint256 id)                   // anyone, once the round is due
+function withdrawBond(uint256 id, uint8 seat)     // after the circle is finished; pays whoever posted the bond
+
+// family seats
+function nameBacker(uint256 id, address backer)   // member agrees to a backer; no money moves
+function joinFor(uint256 id, address member)      // the named backer posts the bond, the member holds the seat
+function contributeFor(uint256 id, address member) // anyone pays a round for a member
 
 function getCircle(uint256 id) view returns (Circle)
 function getSeats(uint256 id) view returns (Seat[])
 function chipRead(uint256 id) view returns (bytes3 state, uint16 outputs)
 function circleCount() view returns (uint256)
+function backerNamed(uint256 id, address member) view returns (address)
 
 uint8 constant MAX_SEATS = ${RULES.maxSeats};
 uint16 constant MAX_FEE_BPS = ${RULES.maxFeeBps};`}</Code>
@@ -58,6 +64,8 @@ uint16 constant MAX_FEE_BPS = ${RULES.maxFeeBps};`}</Code>
         [<code key="7">TooEarly</code>, "The round is not due yet"],
         [<code key="8">NotFinished</code>, "Bonds can only be withdrawn after the last payout"],
         [<code key="9">NothingToWithdraw</code>, "No bond left, or already withdrawn"],
+        [<code key="n1">NotNamed</code>, "joinFor from a wallet the member has not named as backer"],
+        [<code key="n2">NotBondOwner</code>, "withdrawBond called by someone other than the member or the backer"],
         [<code key="10">BadChip</code>, "The processor returned a chip of the wrong shape"],
       ]} />
     </>

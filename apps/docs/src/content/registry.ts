@@ -24,6 +24,12 @@ export const PAGES: DocPage[] = [
     terms: "create join seat contribute bond slash miss late close round payout withdraw fee gas okb period daily weekly monthly",
   },
   {
+    slug: "features", title: "Features", group: "Start",
+    description: "Family seats and bond cover: what they do, how they work and how they are tested.",
+    sections: [{ id: "family-seats", title: "Family seats" }, { id: "backer-flow", title: "How backing works" }, { id: "backer-money", title: "Where the money goes" }, { id: "bond-cover", title: "Bond cover" }, { id: "exposure", title: "Exposure" }, { id: "tested", title: "How it is tested" }],
+    terms: "family seat backer back bond post namebacker joinfor contributefor pay for someone diaspora cover exposure walk away whole pot n minus 1 shares",
+  },
+  {
     slug: "chip", title: "The chip", group: "Protocol",
     description: "The TapeOut processor, the chip's state, inputs and outputs, the payout rule and the proof.",
     sections: [{ id: "processor", title: "The TapeOut processor" }, { id: "state", title: "State" }, { id: "inputs", title: "Inputs" }, { id: "outputs", title: "Outputs" }, { id: "payout-rule", title: "The payout rule" }, { id: "why-fixed", title: "Why nobody can edit the rules" }, { id: "proof", title: "Exhaustive proof" }],
@@ -33,7 +39,7 @@ export const PAGES: DocPage[] = [
     slug: "transparency", title: "On-chain transparency", group: "Protocol",
     description: "Events, read functions and how to check every decision yourself.",
     sections: [{ id: "events", title: "Events" }, { id: "reads", title: "Reading state" }, { id: "verify", title: "What you can check, and where" }, { id: "app-reads", title: "How the app reads the chain" }],
-    terms: "events circlecreated joined started contributed slashed paidout roundclosed finished bondwithdrawn getcircle getseats chipread explorer verify rpc",
+    terms: "events circlecreated joined started contributed slashed paidout roundclosed finished bondwithdrawn backernamed backed paidfor bondreturned getcircle getseats chipread explorer verify rpc",
   },
   {
     slug: "contracts", title: "Contracts", group: "Protocol",
@@ -51,7 +57,7 @@ export const PAGES: DocPage[] = [
     slug: "glossary", title: "Glossary", group: "Reference",
     description: "Terms used across Alajo and TapeOut.",
     sections: [],
-    terms: "ajo bond beat close contribution deferred netlist pot processor round seat slash tap-02 tape-out usdt0 x layer",
+    terms: "ajo backer family seat exposure cover bond beat close contribution deferred netlist pot processor round seat slash tap-02 tape-out usdt0 x layer",
   },
 ];
 

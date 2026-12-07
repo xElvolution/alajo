@@ -154,7 +154,7 @@ export default function Payout() {
                 <span className={`mt-1 text-[12px] font-semibold ${i === 6 ? "text-on-orange" : "text-ink-3"}`}>{l}</span>
               </span>)}
         </div>
-        <p className="mt-4 text-[13.5px] text-ink-3">Missed shares are covered from the missing seat&apos;s bond while it lasts, so your pot stays whole.</p>
+        <p className="mt-4 text-[13.5px] text-ink-3">Missed shares are covered from the missing seat&apos;s bond while it lasts. When every bond has full cover, your pot is whole.</p>
       </section>
       <div className="space-y-6">
         {closePanel}

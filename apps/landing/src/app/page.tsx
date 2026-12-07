@@ -12,7 +12,7 @@ import { FAQ } from "@/content/faq";
 const fee = `${RULES.defaultFeeBps / 100}%`;
 
 const STEPS = [
-  { t: "Take a seat", b: "Join a circle of 2 to 8 people. Seat order is payout order, locked as seats fill. You lock one share as a bond." },
+  { t: "Take a seat", b: "Join a circle of 2 to 8 people. Seat order is payout order, locked as seats fill. You lock a bond, or someone who backs you posts it." },
   { t: "Pay each round", b: "Daily, weekly, every two weeks or monthly. Each payment is one beat of the chip, which marks your seat paid." },
   { t: "Collect on your turn", b: "When the last seat pays, the round closes in the same transaction and the whole pot goes to the seat the chip names." },
   { t: "Take your bond back", b: "After the last payout, every seat withdraws what is left of its bond. Pay every round and you get all of it." },
@@ -21,7 +21,7 @@ const STEPS = [
 const SAFETY = [
   { t: "No collector, no admin", b: "The contract has no owner, no upgrade path and no pause switch. The processor, chip, fee and treasury are fixed when it is deployed." },
   { t: "The money stays in the contract", b: "Contributions and bonds sit in AlajoCircles until the chip names who gets paid. Nobody can withdraw on someone else's behalf." },
-  { t: "Late rounds still close", b: "Once a round is due, anyone can close it. Unpaid seats are covered from their bond, so the pot goes out whole." },
+  { t: "Late rounds still close", b: "Once a round is due, anyone can close it. Unpaid seats are covered from their bond while it lasts. The default bond covers every round a seat could skip." },
   { t: "Every step is on chain", b: "Every payment, slash and payout is an event you can read on the X Layer explorer, with the chip state it produced." },
 ];
 
@@ -75,7 +75,7 @@ export default function Landing() {
             <p className="eyebrow">The bond</p>
             <h2 className="wide mt-3 text-[34px] leading-[1.02] text-ink sm:text-[48px]">When someone misses, the circle does not break.</h2>
             <p className="mt-5 max-w-[50ch] text-[16.5px] leading-relaxed text-ink-2">
-              In a market ajo, one missed payment means arguments and a short pot. Here the round closes on time anyway. The missing share comes out of that seat&apos;s bond, the next person is paid in full, and the late seat moves behind every seat that has not missed.
+              In a market ajo, one missed payment means arguments and a short pot. Here the round closes on time anyway. The missing share comes out of that seat&apos;s bond, the next person is paid in full, and the late seat moves behind every seat that has not missed. The app proposes a bond of one share less than the number of seats, enough to cover even a seat that collects first and then stops paying.
             </p>
           </Reveal>
           <div className="grid grid-cols-2 gap-4 sm:gap-6">
@@ -101,6 +101,42 @@ export default function Landing() {
             </Reveal>
           ))}
         </ul>
+      </section>
+
+      <section id="family" className="border-t border-line">
+        <div className="mx-auto grid max-w-[1200px] gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1fr_1.05fr] lg:items-center">
+          <Reveal>
+            <p className="eyebrow">Family seats</p>
+            <h2 className="wide mt-3 text-[34px] leading-[1.02] text-ink sm:text-[48px]">Back a seat for someone you trust.</h2>
+            <p className="mt-5 max-w-[50ch] text-[16.5px] leading-relaxed text-ink-2">
+              A sister abroad can post her brother&apos;s bond from her own wallet. He holds the seat, pays each round and collects the pot. If he misses, the share comes out of her bond and the circle is still paid. When the circle ends, what is left goes back to her.
+            </p>
+            <ul className="mt-7 max-w-[50ch] space-y-3 text-[15px] text-ink">
+              <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />The member names the backer first. Nobody can back a seat uninvited.</li>
+              <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />The backer can pay any round for the member, and the chip counts it as theirs.</li>
+              <li className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />The most a backer can lose is the bond. They never hold the seat or the pot.</li>
+            </ul>
+            <a href={`${DOCS_URL}/features#family-seats`} className="btn btn-line mt-8">How family seats work</a>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <div className="card overflow-hidden">
+              <div className="grid grid-cols-[1.2fr_1fr_1fr] gap-3 border-b border-line px-5 py-3.5 text-[13px] font-bold text-ink-3 sm:px-6">
+                <span>When</span><span>Member</span><span>Backer</span>
+              </div>
+              {[
+                ["Seat taken", "Pays nothing", "Posts the bond"],
+                ["Each round", "Pays a share", "Can pay it for them"],
+                ["A round missed", "Moves back in line", "Share cut from bond"],
+                ["Their turn", "Collects the pot", "Nothing"],
+                ["Circle ends", "Nothing", "Gets the rest back"],
+              ].map(([w, m, b]) => (
+                <div key={w} className="grid grid-cols-[1.2fr_1fr_1fr] gap-3 border-b border-line px-5 py-3.5 text-[14px] last:border-b-0 sm:px-6">
+                  <span className="font-bold text-ink">{w}</span><span className="text-ink-2">{m}</span><span className="text-ink-2">{b}</span>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
       </section>
 
       <section id="chip" className="band-night">

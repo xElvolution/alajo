@@ -18,13 +18,17 @@ export default function Transparency() {
         [<code key="6">PaidOut</code>, "A pot is sent; carries the net amount and the fee"],
         [<code key="7">RoundClosed</code>, "A round closes; carries the new state, the raw chip outputs and the next due time"],
         [<code key="8">Finished</code>, "Every seat has collected"],
-        [<code key="9">BondWithdrawn</code>, "A member takes back what is left of the bond"],
+        [<code key="9">BondWithdrawn</code>, "What is left of a seat's bond is returned"],
+        [<code key="10">BackerNamed</code>, "A member agrees to a backer (or clears it)"],
+        [<code key="11">Backed</code>, "A backer posts the bond and the member takes the seat"],
+        [<code key="12">PaidFor</code>, "Someone pays a round for a member"],
+        [<code key="13">BondReturned</code>, "A backed seat's bond goes back to the backer"],
       ]} />
 
       <h2 id="reads">Reading state</h2>
       <ul>
         <li><code>getCircle(id)</code>: settings, phase, round, pot so far and the chip state.</li>
-        <li><code>getSeats(id)</code>: every member, bond left, total received and missed rounds.</li>
+        <li><code>getSeats(id)</code>: every member, its backer if any, bond left, total received and missed rounds.</li>
         <li><code>chipRead(id)</code>: asks the chip with a read beat and returns its current state and outputs, without changing anything.</li>
         <li><code>circleCount()</code>, <code>seatPlusOne(id, member)</code>, and the immutable <code>cpu</code>, <code>chipId</code>, <code>treasury</code>, <code>feeBps</code>.</li>
       </ul>

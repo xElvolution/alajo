@@ -13,10 +13,16 @@ Moving the money on chain fixes custody, but a normal contract only moves the co
 ## How a circle runs
 
 1. Someone opens a circle: token (USDT0), amount per round, bond, round length, 2 to 8 seats. Their seat is seat 1.
-2. Members join. Each join locks the bond. The seat number is the starting place in the payout line. The last seat starts round 1.
+2. Members join. Each join locks the bond, posted by the member or by a backer the member named (a family seat). The seat number is the starting place in the payout line. The last seat starts round 1.
 3. Each round every seat pays the fixed amount. The last payment of a round closes it in the same transaction and the pot goes to whoever the chip names.
-4. If the round deadline passes with someone unpaid, anyone can close the round. The chip names who missed. Their bond covers their share (so the collector still gets a full pot while the bond lasts) and the chip moves them behind every clean seat that has not collected.
-5. After the last round everyone withdraws what is left of their bond.
+4. If the round deadline passes with someone unpaid, anyone can close the round. The chip names who missed. Their bond covers their share (so the collector still gets a full pot while the bond lasts; the app proposes N minus 1 shares, which covers every round a seat could skip) and the chip moves them behind every clean seat that has not collected.
+5. After the last round, what is left of each bond goes back to whoever posted it.
+
+## Bond cover and family seats
+
+**Bond cover.** The dangerous member is the one who collects early and then stops paying: from then on every round they skip comes out of their bond. A seat that collects in round k still owes N minus k rounds, so the app proposes a bond of N minus 1 shares. At that bond every seat that pays every round collects a whole pot, minus the fee. With a bond of one share in an 8 seat circle, the first collector who walks away nets +5.96 shares at the others' expense; with 7 shares it nets the same as everyone, minus the 0.5% fee. Creators can choose less, and the create sheet, the join page and each circle page show the gap (the exposure) in USDT0.
+
+**Family seats.** A member names a backer (`nameBacker`, no money moves) and sends a link. The backer posts the bond from their own wallet (`joinFor`), and the member holds the seat and collects the pot. Missed rounds are cut from the backer's bond, the backer can pay any round for the member (`contributeFor`, which anyone can call), and `withdrawBond(id, seat)` returns what is left to the backer. The chip is unchanged, so its exhaustive proof still covers every decision; backer accounting is contract logic with its own tests.
 
 Every step goes through `cpu.step(chipId, state, input)` on the TapeOut processor. The contract never decides who collects or who is penalised; it reads the output bits and moves tokens accordingly.
 
@@ -89,6 +95,7 @@ The three apps are independent Next.js projects in one Bun workspace. They share
 | `node contracts/circuit/prove.mjs` | all 4,294,967,296 transitions against the model | pass |
 | `node --test contracts/circuit/alajo.test.mjs` | well formed netlist, size, published file, a full story with a miss, double pay, bad seat, read, 1M sampled beats | 9 pass |
 | `forge test` | contract unit tests and fuzzing (netlist vs model, whole circle invariants: money conserved, everyone collects once) | 14 pass |
+| `forge test --match-contract SeatsTest` | bond cover (the 8 seat walk away at 1 and 7 shares, any seat walking away at any size, random misses) and family seats (naming, posting, slash from the backer's bond, paying for a member, refund, money conserved) | 10 pass |
 | `forge test --match-path test/Fork.t.sol --fork-url https://rpc.xlayer.tech` | real processor vs our evaluator, a full circle with real USDT0 | 2 pass |
 | `python3 qa/e2e.py` | pay, close and receive, payout receipt, join, chip step, create circle, at 390 and 1280 | 9 pass |
 | `python3 qa/gate.py` | every route at 390 and 1280, OS dark and light: contrast, invisible text, overlap, voids, overflow, copy | 56 pass |
