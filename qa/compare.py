@@ -41,3 +41,7 @@ compose("landing-390", [("Before: landing, 390", f"{B}/landing-390-dark.png"), (
 compose("team", [("Before", None), ("After: team, 1280 light", f"{A}/landing/team-1280-light-view.png"), ("After: team, 390 dark", f"{A}/landing/team-390-dark-view.png")], 600)
 compose("theme", [("Before: no switcher", f"{B}/app-390-light-view.png"), ("After: Settings, light", f"{A}/web/settings-390-light-view.png"), ("After: Settings, dark", f"{A}/web/settings-390-dark-view.png"), ("After: More (Products)", f"{A}/web/more-390-dark-view.png")], 420)
 compose("docs", [("Docs 1280", f"{A}/docs/contracts-1280-dark-view.png"), ("Docs 390", f"{A}/docs/how-it-works-390-dark-view.png")], 760)
+M = "0xa1a1000000000000000000000000000000000b05"
+compose("bond-cover", [("Before: bond fixed at 1 share", f"{B}/circles-390-light-view.png"), ("After: create sheet, bond picker", f"{Q}/after/new/circles?start=1-390-light.png"), ("After: circle, bonds and cover", f"{A}/web/circle_1-1280-light.png")], 520, 2600)
+compose("family-seats", [("Join: or have someone back you", f"{A}/web/circle_2_join-390-dark.png"), ("Backer: post the bond", f"{A}/web/circle_2_back?member={M}-390-light.png"), ("Backer: following the seat", f"{Q}/shots/e2e-backed-390.png")], 420, 2400)
+compose("docs-features", [("Docs: Features, 1280", f"{A}/docs/features-1280-dark-view.png"), ("Docs: Features, 390", f"{A}/docs/features-390-dark.png")], 760, 2400)
