@@ -1,0 +1,27 @@
+{
+  "name": "@alajo/landing",
+  "version": "0.1.0",
+  "private": true,
+  "author": "XElvolution",
+  "scripts": {
+    "dev": "next dev --port 3491",
+    "build": "next build",
+    "start": "next start --port 3491",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alajo/chain": "workspace:*",
+    "framer-motion": "13.4.1",
+    "next": "16.3.6",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4",
+    "@types/node": "20",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "tailwindcss": "4",
+    "typescript": "5"
+  }
+}
