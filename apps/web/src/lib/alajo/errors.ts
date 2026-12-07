@@ -18,6 +18,7 @@ const KNOWN: Record<string, string> = {
   NotNamed: "This member has not named your wallet as their backer yet.",
   NotBondOwner: "Only the member or the person who posted this bond can withdraw it.",
   "Circle not found": "This circle does not exist.",
+  "Not live yet": "Alajo is not live on X Layer mainnet yet. Circles open as soon as the contract is deployed.",
 };
 
 export function friendlyError(e: unknown): string {

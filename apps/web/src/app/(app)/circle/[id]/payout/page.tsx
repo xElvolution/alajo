@@ -10,7 +10,7 @@ import { useWallet } from "@/lib/alajo/wallet";
 import { closeRound, type ActivityItem } from "@/lib/alajo/client";
 import { decodeOutputs } from "@/lib/alajo/chip";
 import { fmtDuration, fmtToken } from "@/lib/alajo/format";
-import { DEPLOYMENT } from "@/lib/alajo/network";
+import { DEPLOYMENT, WALLET_CTA } from "@/lib/alajo/network";
 
 type PaidOut = Extract<ActivityItem, { kind: "paidOut" }>;
 type Closed = Extract<ActivityItem, { kind: "roundClosed" }>;
@@ -44,7 +44,7 @@ export default function Payout() {
   }, [c, activity]);
 
   if (!c) return <div className="card h-[360px]" />;
-  if (!wallet) return <Need title="Use a wallet to see your payout" body="Payouts go to the wallet that holds the seat." action={<Button onClick={connect}>Use test wallet</Button>} />;
+  if (!wallet) return <Need title="Use a wallet to see your payout" body="Payouts go to the wallet that holds the seat." action={<Button onClick={connect}>{WALLET_CTA}</Button>} />;
   if (!c.me) return <Need title="You are not in this circle" body="Only seat holders collect a pot." action={<ButtonLink href="/circles">Find a circle</ButtonLink>} />;
 
   const left = now && c.roundDue ? c.roundDue - now : null;

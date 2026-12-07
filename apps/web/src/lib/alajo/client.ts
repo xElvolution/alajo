@@ -75,8 +75,10 @@ export type Wallet = { address: Address; kind: "local" | "injected" };
 
 // ------------------------------------------------------------------ clients
 
+const USDT0: Address = "0x779Ded0c9e1022225f8E0630b35a9b54bE713736";
+
 function dep() {
-  if (!DEPLOYMENT) throw new Error("Not deployed on this network yet");
+  if (!DEPLOYMENT) throw new Error("Not live yet");
   return DEPLOYMENT;
 }
 
@@ -90,7 +92,7 @@ const chain = {
 let pc: PublicClient | null = null;
 export function publicClient(): PublicClient {
   if (pc) return pc;
-  const url = typeof window === "undefined" ? process.env.ALAJO_RPC_URL || "http://127.0.0.1:8546" : RPC_PATH;
+  const url = typeof window === "undefined" ? process.env.ALAJO_RPC_URL || (IS_LOCAL ? "http://127.0.0.1:8546" : "https://rpc.xlayer.tech") : RPC_PATH;
   pc = createPublicClient({ chain, transport: http(url, { batch: true }), pollingInterval: 1000 }) as PublicClient;
   return pc;
 }
@@ -98,11 +100,13 @@ export function publicClient(): PublicClient {
 // ------------------------------------------------------------------ reads
 
 export async function circleCount(): Promise<number> {
+  if (!DEPLOYMENT) return 0; // before launch there are no circles to count
   const n = await publicClient().readContract({ address: dep().circles, abi: alajoCirclesAbi, functionName: "circleCount" });
   return Number(n);
 }
 
 export async function readCircle(id: bigint, me?: Address | null): Promise<CircleView> {
+  if (!DEPLOYMENT) throw new Error("Circle not found");
   const c = dep();
   const client = publicClient();
   const [raw, seatsRaw] = await Promise.all([
@@ -164,12 +168,13 @@ export async function listCircles(me?: Address | null): Promise<CircleView[]> {
 
 /** The backer a member has agreed to in an open circle, or null. */
 export async function backerNamed(id: bigint, member: Address): Promise<Address | null> {
+  if (!DEPLOYMENT) return null;
   const b = await publicClient().readContract({ address: dep().circles, abi: alajoCirclesAbi, functionName: "backerNamed", args: [id, member] });
   return b === ZERO ? null : b;
 }
 
 export async function tokenBalance(owner: Address): Promise<bigint> {
-  return publicClient().readContract({ address: dep().token, abi: erc20Abi, functionName: "balanceOf", args: [owner] });
+  return publicClient().readContract({ address: DEPLOYMENT?.token ?? USDT0, abi: erc20Abi, functionName: "balanceOf", args: [owner] });
 }
 export async function tokenAllowance(owner: Address): Promise<bigint> {
   return publicClient().readContract({ address: dep().token, abi: erc20Abi, functionName: "allowance", args: [owner, dep().circles] });
@@ -199,6 +204,7 @@ const EV = {
 
 /** Every on-chain event of one circle, oldest first. */
 export async function activity(id: bigint): Promise<ActivityItem[]> {
+  if (!DEPLOYMENT) return [];
   const c = dep();
   const client = publicClient();
   const fromBlock = BigInt((await import("@alajo/chain/data/local.json")).block ?? 0);

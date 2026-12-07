@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useWallet } from "@/lib/alajo/wallet";
 import { useTokenBalance } from "@/lib/alajo/hooks";
 import { fmtToken, shortAddr } from "@/lib/alajo/format";
-import { IS_LOCAL } from "@/lib/alajo/network";
+import { IS_LOCAL, WALLET_CTA } from "@/lib/alajo/network";
 import { Button } from "@/components/ui/kit";
 import { WalletSheet } from "./WalletSheet";
 
@@ -12,7 +12,7 @@ export function WalletButton() {
   const bal = useTokenBalance();
   const [open, setOpen] = useState(false);
   if (!wallet) {
-    return <Button size="sm" tone="ink" onClick={connect} disabled={connecting}>{connecting ? "Connecting" : IS_LOCAL ? "Use test wallet" : "Connect wallet"}</Button>;
+    return <Button size="sm" tone="ink" onClick={connect} disabled={connecting}>{connecting ? "Connecting" : WALLET_CTA}</Button>;
   }
   return (
     <>

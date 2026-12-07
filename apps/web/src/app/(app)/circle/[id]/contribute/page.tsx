@@ -12,7 +12,7 @@ import { contribute, tokenAllowance } from "@/lib/alajo/client";
 import { previewPayment } from "@/lib/alajo/chip";
 import { fmtDuration, fmtToken } from "@/lib/alajo/format";
 import { faucet } from "@/lib/alajo/local";
-import { DEPLOYMENT, IS_LOCAL } from "@/lib/alajo/network";
+import { DEPLOYMENT, IS_LOCAL, WALLET_CTA } from "@/lib/alajo/network";
 
 const FEE = `${(DEPLOYMENT?.feeBps ?? 0) / 100}%`;
 
@@ -46,7 +46,7 @@ export default function Contribute() {
   const preview = useMemo(() => (c?.me ? previewPayment(c.state, c.me.seat, c.size) : null), [c]);
 
   if (!c) return <div className="card h-[360px]" />;
-  if (!wallet) return <Need title="Use a wallet to pay" body="Your seat is tied to a wallet." action={<Button onClick={connect}>Use test wallet</Button>} />;
+  if (!wallet) return <Need title="Use a wallet to pay" body="Your seat is tied to a wallet." action={<Button onClick={connect}>{WALLET_CTA}</Button>} />;
   if (c.phase === "open") return <Need title="Rounds have not started" body={`Payments open when all ${c.size} seats are taken. ${c.size - c.joined} still open.`} action={<ButtonLink href={`/circle/${c.id}`}>Back to circle</ButtonLink>} />;
   if (c.phase === "finished" && !result) return <Need title="This circle is complete" body="Every seat has collected. Take back your bond from the record." action={<ButtonLink href={`/circle/${c.id}/penalty`}>Open record</ButtonLink>} />;
   if (!c.me) return <Need title="You are not in this circle" body="Only seat holders pay into a round." action={<ButtonLink href="/circles">Find a circle with open seats</ButtonLink>} />;

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCircles } from "@/lib/alajo/hooks";
 import { chipInfo, chipStep, type CircleView } from "@/lib/alajo/client";
 import { CHIP, OP, decodeOutputs, decodeState, packInput, type ChipOutputs } from "@/lib/alajo/chip";
-import { DEPLOYMENT } from "@/lib/alajo/network";
+import { DEPLOYMENT, PRELAUNCH } from "@/lib/alajo/network";
 import { friendlyError } from "@/lib/alajo/errors";
 import { shortAddr } from "@/lib/alajo/format";
 import proof from "@alajo/chain/data/proof.json";
@@ -15,20 +15,20 @@ type Info = Awaited<ReturnType<typeof chipInfo>>;
 export default function ChipPage() {
   const [info, setInfo] = useState<Info | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { chipInfo().then(setInfo).catch((e) => setErr(friendlyError(e))); }, []);
+  useEffect(() => { if (PRELAUNCH) return; chipInfo().then(setInfo).catch((e) => setErr(friendlyError(e))); }, []);
 
   return (
     <div className="space-y-14">
       <section className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-center">
         <div>
-          <p className="text-[15px] font-semibold text-ink-2">TapeOut circuit {DEPLOYMENT?.chipId.toString()} on X Layer</p>
+          <p className="text-[15px] font-semibold text-ink-2">{DEPLOYMENT ? "TapeOut circuit " + DEPLOYMENT.chipId.toString() + " on X Layer" : "TapeOut circuit, proven and ready for X Layer"}</p>
           <h1 className="wide mt-2 text-[44px] text-ink sm:text-[64px]">The rules are a chip</h1>
           <p className="mt-4 max-w-[54ch] text-[16px] leading-relaxed text-ink-2">
             Who collects, who has paid and who missed are decided by a sequential circuit of {CHIP.nand} NAND gates and {CHIP.latch} latches, taped out on a TapeOut processor. The contract keeps the money and the clock, stores the chip&apos;s state, and does exactly what each beat answers. Nobody can edit the circuit, including us.
           </p>
           <dl className="mt-7 grid max-w-[520px] grid-cols-2 gap-x-8 border-t border-line">
             {[
-              ["Elements on chain", info ? info.gates.toLocaleString("en-US") : null],
+              ["Elements in the netlist", info ? info.gates.toLocaleString("en-US") : PRELAUNCH ? (CHIP.nand + CHIP.latch).toLocaleString("en-US") : null],
               ["Netlist", `${CHIP.bytes.toLocaleString("en-US")} bytes`],
               ["Transitions proved", "4,294,967,296"],
               ["Mismatches", "0"],
@@ -46,7 +46,7 @@ export default function ChipPage() {
 
       <section>
         <Heading title="Ask the chip" lead="Pick a live circle, ask a question, and the real processor answers through a free read. Nothing is written." />
-        <div className="mt-6"><Decoder /></div>
+        <div className="mt-6">{PRELAUNCH ? <ChipPending /> : <Decoder />}</div>
       </section>
 
       <section className="grid gap-10 lg:grid-cols-3 lg:gap-12">
@@ -95,6 +95,15 @@ function Bits({ label, mask, size, tone }: { label: string; mask: number; size: 
             i >= size ? "border border-dashed border-line-2 text-ink-3" : bit ? on : "bg-sand text-ink-3")}>{i + 1}</span>;
         })}
       </div>
+    </div>
+  );
+}
+
+function ChipPending() {
+  return (
+    <div className="card p-6 sm:p-8">
+      <h3 className="wide text-[24px] text-ink">The chip goes on chain with the contract</h3>
+      <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">Asking the chip means a free read against the processor on X Layer, so it needs Alajo's chip to be taped out there first. That happens in the same step as the contract deployment. Until then the proof below is the check: every state and every input, run against a plain reference model, with no mismatch.</p>
     </div>
   );
 }

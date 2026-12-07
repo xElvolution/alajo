@@ -5,7 +5,7 @@ import { ONBOARDED_KEY } from "@/lib/alajo/onboarding";
 import { useCircles, useChainNow, useTokenBalance } from "@/lib/alajo/hooks";
 import { useWallet } from "@/lib/alajo/wallet";
 import { fmtDuration, fmtToken } from "@/lib/alajo/format";
-import { DEPLOYMENT } from "@/lib/alajo/network";
+import { DEPLOYMENT, WALLET_CTA } from "@/lib/alajo/network";
 import type { CircleView } from "@/lib/alajo/client";
 import { CircleRing, ringSeats } from "@/components/art/CircleRing";
 import { CircleRows, OpenSeatCard } from "@/components/circles/CircleRows";
@@ -49,7 +49,7 @@ export default function Home() {
         art={<div className="w-[132px]"><CircleRing size={132} labels={false} seats={Array.from({ length: 8 }, (_, i) => ({ state: i < 3 ? "collected" : i === 3 ? "next" : "plain" }))} /></div>}
         title="Your circles live here"
         body="Use a wallet to see your seats, what you owe this round and when the pot comes to you."
-        action={<Button onClick={connect} disabled={connecting}>{connecting ? "Connecting" : "Use test wallet"}</Button>}
+        action={<Button onClick={connect} disabled={connecting}>{connecting ? "Connecting" : WALLET_CTA}</Button>}
       />
       </div>
     );

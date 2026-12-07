@@ -1,8 +1,10 @@
 import "server-only";
 import seed from "@alajo/chain/data/local-seed.json";
 
-export const UPSTREAM = process.env.ALAJO_RPC_URL || "http://127.0.0.1:8546";
-export const LOCAL = process.env.NEXT_PUBLIC_ALAJO_NETWORK !== "xlayer";
+const requested = process.env.NEXT_PUBLIC_ALAJO_NETWORK;
+export const LOCAL = requested === "xlayer" || requested === "local" ? requested === "local" : process.env.NEXT_PUBLIC_ALAJO_HOSTED !== "1";
+/** The local fork node on a developer machine, X Layer mainnet everywhere else. */
+export const UPSTREAM = process.env.ALAJO_RPC_URL || (LOCAL ? "http://127.0.0.1:8546" : "https://rpc.xlayer.tech");
 
 /** Wallets the local fork node may sign for: the seeded test user and the seeded circle members. */
 export function allowedSenders(): Set<string> {

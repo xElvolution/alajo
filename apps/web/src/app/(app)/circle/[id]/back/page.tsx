@@ -11,7 +11,7 @@ import { useWallet } from "@/lib/alajo/wallet";
 import { backerNamed, contributeFor, joinFor, withdrawBond, type CircleView, type SeatView } from "@/lib/alajo/client";
 import { fmtPeriod, fmtToken, shortAddr } from "@/lib/alajo/format";
 import { faucet } from "@/lib/alajo/local";
-import { IS_LOCAL } from "@/lib/alajo/network";
+import { IS_LOCAL, WALLET_CTA } from "@/lib/alajo/network";
 import { roundsCovered } from "@/lib/alajo/bonds";
 
 /** Family seats, backer side: post a member's bond from the link they sent, then follow and support the seat. */
@@ -26,7 +26,7 @@ function Back() {
   const member = q && isAddress(q) ? getAddress(q) : null;
 
   if (!c) return <div className="card h-[360px]" />;
-  if (!wallet) return <Need title="Use a wallet to back a seat" body="The bond comes from your wallet, and what is left comes back to it." action={<Button onClick={connect}>Use test wallet</Button>} />;
+  if (!wallet) return <Need title="Use a wallet to back a seat" body="The bond comes from your wallet, and what is left comes back to it." action={<Button onClick={connect}>{WALLET_CTA}</Button>} />;
 
   const mine = c.seats.filter((s) => s.backedByMe);
   const seat = member ? mine.find((s) => s.member.toLowerCase() === member.toLowerCase()) : mine[0];

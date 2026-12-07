@@ -32,7 +32,7 @@ export default function Overview() {
         <li><Link href="/contracts">Contracts</Link>: addresses and the contract interface.</li>
       </ul>
       <Note tone="warn">
-        <strong>Status.</strong> The contracts are written, tested and the chip is proven. The X Layer mainnet deployment has not happened yet, so the <Link href="/contracts">Contracts</Link> page shows Alajo&apos;s own addresses as not deployed. Until then the <a href={APP_URL + "/app"}>app</a> runs against a local copy of X Layer mainnet and labels every balance as test funds.
+        <strong>Status.</strong> The contracts are written, tested and the chip is proven. The X Layer mainnet deployment has not happened yet, so the <Link href="/contracts">Contracts</Link> page shows Alajo&apos;s own addresses as not deployed. Until then the <a href={APP_URL + "/app"}>app</a> is open to look around and says on every screen that it is not live on X Layer yet.
       </Note>
     </>
   );

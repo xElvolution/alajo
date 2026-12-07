@@ -10,7 +10,7 @@ import { useWallet } from "@/lib/alajo/wallet";
 import { joinCircle } from "@/lib/alajo/client";
 import { fmtPeriod, fmtToken, ordinal, shortAddr } from "@/lib/alajo/format";
 import { faucet } from "@/lib/alajo/local";
-import { DEPLOYMENT, IS_LOCAL } from "@/lib/alajo/network";
+import { DEPLOYMENT, IS_LOCAL, WALLET_CTA } from "@/lib/alajo/network";
 import { roundsCovered, walkAwayExposure } from "@/lib/alajo/bonds";
 import { BackerInvite } from "@/components/circle/BackerInvite";
 
@@ -25,7 +25,7 @@ export default function Join() {
   if (!c) return <div className="card h-[360px]" />;
   if (c.me) return <Need title={`You hold seat ${c.me.seat + 1}`} body="Your seat and your place in the payout order are locked." action={<ButtonLink href={`/circle/${c.id}`}>Open circle</ButtonLink>} />;
   if (c.phase !== "open") return <Need title="This circle is full" body="Every seat is taken and rounds have started." action={<ButtonLink href="/circles">Find another circle</ButtonLink>} />;
-  if (!wallet) return <Need title="Use a wallet to join" body="Your seat, your payments and your pot all go through one wallet." action={<Button onClick={connect}>Use test wallet</Button>} />;
+  if (!wallet) return <Need title="Use a wallet to join" body="Your seat, your payments and your pot all go through one wallet." action={<Button onClick={connect}>{WALLET_CTA}</Button>} />;
 
   const seat = c.joined;
   const total = c.contribution * BigInt(c.size);

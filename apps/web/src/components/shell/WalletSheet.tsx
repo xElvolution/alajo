@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useWallet } from "@/lib/alajo/wallet";
 import { useTokenBalance } from "@/lib/alajo/hooks";
 import { fmtToken, shortAddr } from "@/lib/alajo/format";
-import { IS_LOCAL } from "@/lib/alajo/network";
+import { IS_LOCAL, WALLET_CTA } from "@/lib/alajo/network";
 import { faucet } from "@/lib/alajo/local";
 import { Button, DataNote, Item, Sheet } from "@/components/ui/kit";
 
@@ -40,7 +40,7 @@ export function WalletSheet({ open, onClose }: { open: boolean; onClose: () => v
         <>
           <p className="text-[15px] text-ink-2">{IS_LOCAL ? "Use the test wallet on this machine to walk the whole loop with test USDT0." : "Connect OKX Wallet or any wallet on X Layer."}</p>
           {error && <p className="mt-3 text-[14px] text-missed">{error}</p>}
-          <Button full className="mt-5" onClick={connect} disabled={connecting}>{connecting ? "Connecting" : IS_LOCAL ? "Use test wallet" : "Connect wallet"}</Button>
+          <Button full className="mt-5" onClick={connect} disabled={connecting}>{connecting ? "Connecting" : WALLET_CTA}</Button>
         </>
       )}
     </Sheet>

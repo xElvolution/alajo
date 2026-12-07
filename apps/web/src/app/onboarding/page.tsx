@@ -12,7 +12,7 @@ import { useWallet } from "@/lib/alajo/wallet";
 import { useCircles, useTokenBalance } from "@/lib/alajo/hooks";
 import { fmtPeriod, fmtToken, shortAddr } from "@/lib/alajo/format";
 import { faucet } from "@/lib/alajo/local";
-import { IS_LOCAL } from "@/lib/alajo/network";
+import { IS_LOCAL, WALLET_CTA } from "@/lib/alajo/network";
 import { ONBOARDED_KEY } from "@/lib/alajo/onboarding";
 
 const STEPS = ["The idea", "The chip", "Your wallet", "Your circle"];
@@ -141,7 +141,7 @@ function WalletStep() {
             )}
           </>
         ) : (
-          <Button full onClick={connect} disabled={connecting}>{connecting ? "Connecting" : IS_LOCAL ? "Use test wallet" : "Connect wallet"}</Button>
+          <Button full onClick={connect} disabled={connecting}>{connecting ? "Connecting" : WALLET_CTA}</Button>
         )}
         {error && <p className="mt-3 text-[14px] font-semibold text-missed">{error}</p>}
       </motion.div>

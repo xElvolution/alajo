@@ -8,5 +8,5 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "Can Alajo change the rules or freeze my circle?", a: "No. The rules are a circuit taped out on TapeOut, which cannot be edited, and the contract's processor, chip, fee and treasury are fixed at deployment. There is no pause switch." },
   { q: "What does it cost?", a: "0.5% of each pot, taken at payout. The contract refuses any fee above 1%. You also pay a small amount of OKB as network gas on X Layer." },
   { q: "Which wallet and token do I need?", a: "Any wallet that works on X Layer, such as OKX Wallet, with USDT0 for contributions and a little OKB for gas." },
-  { q: "Is it live?", a: "The contracts are written, tested and proven, and the mainnet deployment is the next step. Until then the app runs on a local copy of X Layer mainnet and says so on every screen. The documentation lists contract addresses as soon as they exist." },
+  { q: "Is it live?", a: "The contracts are written, tested and proven, and the mainnet deployment is the next step. Until then the app is open to look around and says on every screen that it is not live on X Layer yet. The documentation lists contract addresses as soon as they exist." },
 ];

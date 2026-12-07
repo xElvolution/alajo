@@ -10,7 +10,8 @@ import local from "@alajo/chain/data/local.json";
  */
 export type NetworkId = "local" | "xlayer";
 
-export const NETWORK: NetworkId = process.env.NEXT_PUBLIC_ALAJO_NETWORK === "xlayer" ? "xlayer" : "local";
+const requested = process.env.NEXT_PUBLIC_ALAJO_NETWORK;
+export const NETWORK: NetworkId = requested === "xlayer" || requested === "local" ? requested : process.env.NEXT_PUBLIC_ALAJO_HOSTED === "1" ? "xlayer" : "local";
 
 export type Deployment = {
   chainId: number;
@@ -62,6 +63,10 @@ const deployments: Record<NetworkId, Deployment | null> = {
 
 export const DEPLOYMENT = deployments[NETWORK];
 export const IS_LOCAL = NETWORK === "local";
+/** True while no Alajo contract is configured for the chosen network: the app opens, shows how it works and says plainly that circles are not live yet. */
+export const PRELAUNCH = DEPLOYMENT === null;
+/** Label for the wallet button: the test wallet on a local fork, a real wallet everywhere else. */
+export const WALLET_CTA = IS_LOCAL ? "Use test wallet" : "Connect wallet";
 
 /** Browser side RPC. Always goes through our own route so provider errors never reach the UI. */
 export const RPC_PATH = "/api/rpc";

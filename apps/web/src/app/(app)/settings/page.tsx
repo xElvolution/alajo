@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useWallet } from "@/lib/alajo/wallet";
 import { shortAddr } from "@/lib/alajo/format";
-import { DEPLOYMENT } from "@/lib/alajo/network";
+import { DEPLOYMENT, PRELAUNCH } from "@/lib/alajo/network";
 import { DOCS_URL } from "@/lib/links";
 import { Button, DataNote, Heading, Item } from "@/components/ui/kit";
 import { ThemeSwitch } from "@/components/shell/ThemeSwitch";
@@ -24,7 +24,7 @@ export default function Settings() {
         <h2 className="text-[17px] font-extrabold text-ink">Wallet</h2>
         <div className="mt-2 divide-y divide-line border-y border-line">
           <Item label="Wallet" value={wallet ? <span className="mono">{shortAddr(wallet.address)}</span> : "Not connected"} />
-          <Item label="Network" value={DEPLOYMENT?.label ?? "X Layer"} />
+          <Item label="Network" value={DEPLOYMENT?.label ?? (PRELAUNCH ? "X Layer, not live yet" : "X Layer")} />
         </div>
         <DataNote className="mt-3" />
         <Button tone="line" className="mt-4" onClick={() => setOpen(true)}>{wallet ? "Open wallet" : "Connect"}</Button>

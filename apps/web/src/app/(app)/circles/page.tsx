@@ -5,7 +5,7 @@ import { useCircles, useTx } from "@/lib/alajo/hooks";
 import { useWallet } from "@/lib/alajo/wallet";
 import { createCircle } from "@/lib/alajo/client";
 import { fmtPeriod, fmtToken, parseToken } from "@/lib/alajo/format";
-import { DEPLOYMENT } from "@/lib/alajo/network";
+import { DEPLOYMENT, PRELAUNCH, WALLET_CTA } from "@/lib/alajo/network";
 import { Button, DataNote, Empty, ErrorLine, Heading, Item, Sheet, Skeleton, cx } from "@/components/ui/kit";
 import { CircleRows, OpenSeatCard } from "@/components/circles/CircleRows";
 import { CircleRing } from "@/components/art/CircleRing";
@@ -102,10 +102,15 @@ function CreateSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
 
   return (
     <Sheet open={open} onClose={onClose} title="Start a circle">
-      {!wallet ? (
+      {PRELAUNCH ? (
+        <div>
+          <p className="text-[15px] leading-relaxed text-ink-2">Starting a circle needs the Alajo contract on X Layer mainnet, and it is not deployed yet. Nothing is lost by waiting: the first circle you start will run on the real chip from its first round.</p>
+          <Button full tone="line" className="mt-5" onClick={onClose}>Close</Button>
+        </div>
+      ) : !wallet ? (
         <div>
           <p className="text-[15px] text-ink-2">You take seat 1, so you collect first. Use a wallet to continue.</p>
-          <Button full className="mt-5" onClick={connect}>Use test wallet</Button>
+          <Button full className="mt-5" onClick={connect}>{WALLET_CTA}</Button>
         </div>
       ) : (
         <div className="space-y-5">
