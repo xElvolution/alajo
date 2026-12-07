@@ -7,6 +7,7 @@ import {AlajoCircles} from "../src/AlajoCircles.sol";
 import {ITapeOutCircuits} from "../src/ITapeOut.sol";
 import {NetlistCPU} from "./utils/NetlistCPU.sol";
 import {TestUSD} from "./utils/TestUSD.sol";
+import {DeployCircles} from "./utils/DeployCircles.sol";
 
 /// Bond sizing (what a member who collects and then stops paying can take) and backed seats.
 /// Every decision still runs through the real Alajo netlist.
@@ -29,7 +30,7 @@ contract SeatsTest is Test {
         string memory sheet = vm.readFile(string.concat(vm.projectRoot(), "/test/fixtures/alajo.netlist.json"));
         cpu = new NetlistCPU();
         chip = cpu.tapeout(sheet.readBytes(".hex"), 8, 15);
-        circles = new AlajoCircles(ITapeOutCircuits(address(cpu)), chip, treasury, uint16(FEE_BPS));
+        circles = DeployCircles.deploy(ITapeOutCircuits(address(cpu)), chip, treasury, uint16(FEE_BPS), treasury);
         usd = new TestUSD();
         for (uint256 i = 0; i < 8; i++) {
             address a = address(uint160(0xA000 + i));

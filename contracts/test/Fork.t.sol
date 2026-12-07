@@ -6,6 +6,7 @@ import {stdJson} from "forge-std/StdJson.sol";
 import {AlajoCircles} from "../src/AlajoCircles.sol";
 import {ITapeOutCircuits, ITapeOutTransistors, ITapeOutFactory} from "../src/ITapeOut.sol";
 import {NetlistCPU} from "./utils/NetlistCPU.sol";
+import {DeployCircles} from "./utils/DeployCircles.sol";
 
 interface IERC20x {
     function balanceOf(address) external view returns (uint256);
@@ -61,7 +62,7 @@ contract ForkTest is Test {
 
     function test_fullCircleWithUsdt0() public {
         if (block.chainid != 196) { console2.log("skipped: not an X Layer fork"); return; }
-        AlajoCircles circles = new AlajoCircles(CPU, chip, address(0x7EA5), 50);
+        AlajoCircles circles = DeployCircles.deploy(CPU, chip, address(0x7EA5), 50, address(0x0A11));
         address[5] memory m;
         for (uint256 i = 0; i < 5; i++) {
             m[i] = address(uint160(uint256(0x00a1a1000000000000000000000000000000000b01) + i));

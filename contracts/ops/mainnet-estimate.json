@@ -1,7 +1,7 @@
 {
-  "measuredAt": "2026-12-07T04:14:42.347Z",
+  "measuredAt": "2026-12-07T23:08:00.000Z",
   "processor": "0xAa13ae45b0B2D52f210Ad7Ef12997113a0ebAF21",
-  "gasPriceWei": "20000001",
+  "gasPriceWei": "40000001",
   "fees": {
     "mintPrice": "0",
     "protocolFee": "660000000000000",
@@ -27,10 +27,10 @@
       "costOkb": "0.001331803681590184"
     },
     {
-      "step": "Deploy AlajoCircles",
-      "gas": 1931920,
+      "step": "Deploy AlajoCircles implementation + ERC1967 proxy (initialize, owner handoff)",
+      "gas": 5188354,
       "valueOkb": "0",
-      "costOkb": "0.00003863840193192"
+      "costOkb": "0.000207534165188354"
     },
     {
       "step": "Approve USDT0",
@@ -136,16 +136,18 @@
     }
   ],
   "deploy": {
-    "gas": 3689349,
+    "gas": 6945783,
     "feesOkb": "0.00262",
-    "totalOkb": "0.002693786983689349"
+    "gasOkb": "0.000277831326945783",
+    "totalOkb": "0.002897831326945783",
+    "note": "forge simulation on an X Layer mainnet fork, block 77914396, upgradeable deploy"
   },
   "circleRun": {
     "gas": 14341148,
     "totalOkb": "0.000286822974341148"
   },
   "total": {
-    "okb": "0.002980609958030497",
-    "withTenfoldGasHeadroomOkb": "0.00622609958030497"
+    "okb": "0.003184654301286931",
+    "withTenfoldGasHeadroomOkb": "0.008266543012869311"
   }
 }

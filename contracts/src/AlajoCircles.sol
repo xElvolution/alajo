@@ -2,6 +2,10 @@
 pragma solidity ^0.8.28;
 
 import {ITapeOutCircuits} from "./ITapeOut.sol";
+import {Initializable} from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import {UUPSUpgradeable} from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
+import {Ownable2StepUpgradeable} from "@openzeppelin/contracts-upgradeable/access/Ownable2StepUpgradeable.sol";
 
 interface IERC20 {
     function transfer(address to, uint256 amount) external returns (bool);
@@ -24,12 +28,18 @@ interface IERC20 {
 ///      by posting the bond from their own wallet (`joinFor`). The chip is unchanged and still decides
 ///      every slash; the slash simply comes out of the backer's bond, and whatever is left at the end goes
 ///      back to the backer. Anyone can pay a round for a member (`contributeFor`).
-contract AlajoCircles {
+///
+///      Upgrades: the contract sits behind an ERC1967 proxy (UUPS). The chip circuit itself is immutable on
+///      TapeOut. The owner can only change this contract through a public 48 hour timelock: `proposeUpgrade`
+///      announces the new implementation on chain, and `upgradeToAndCall` is refused until the delay has passed.
+///      Storage is append only: new state goes after `upgradeReadyAt`, out of `__gap`.
+contract AlajoCircles is Initializable, UUPSUpgradeable, Ownable2StepUpgradeable {
     uint8 internal constant OP_CONTRIBUTE = 0;
     uint8 internal constant OP_CLOSE = 1;
     uint8 internal constant OP_READ = 2;
     uint8 public constant MAX_SEATS = 8;
     uint16 public constant MAX_FEE_BPS = 100;
+    uint64 public constant UPGRADE_DELAY = 48 hours;
 
     enum Phase {
         Open, // filling seats
@@ -62,10 +72,10 @@ contract AlajoCircles {
         bool bondWithdrawn;
     }
 
-    ITapeOutCircuits public immutable cpu;
-    uint256 public immutable chipId;
-    address public immutable treasury;
-    uint16 public immutable feeBps;
+    ITapeOutCircuits public cpu;
+    uint256 public chipId;
+    address public treasury;
+    uint16 public feeBps;
 
     uint256 public circleCount;
     mapping(uint256 => Circle) internal circles;
@@ -74,7 +84,13 @@ contract AlajoCircles {
     /// @notice The backer a member has agreed to, per circle, until the seat is taken.
     mapping(uint256 => mapping(address => address)) public backerNamed;
 
-    uint256 private locked = 1;
+    uint256 private locked;
+
+    /// @notice The implementation the owner has announced, and the time from which it can be applied.
+    address public pendingImplementation;
+    uint64 public upgradeReadyAt;
+
+    uint256[44] private __gap;
 
     event CircleCreated(uint256 indexed id, address indexed creator, address token, uint128 contribution, uint128 bond, uint64 period, uint8 size, string name);
     event Joined(uint256 indexed id, address indexed member, uint8 seat);
@@ -89,6 +105,10 @@ contract AlajoCircles {
     event Backed(uint256 indexed id, address indexed backer, address indexed member, uint8 seat, uint128 bond);
     event PaidFor(uint256 indexed id, address indexed payer, address indexed member, uint8 seat, uint8 round);
     event BondReturned(uint256 indexed id, address indexed to, uint8 seat, uint128 amount);
+    event TreasuryChanged(address indexed previous, address indexed next);
+    event FeeChanged(uint16 previous, uint16 next);
+    event UpgradeProposed(address indexed implementation, uint64 readyAt);
+    event UpgradeCancelled(address indexed implementation);
 
     error BadChip();
     error BadParams();
@@ -104,22 +124,87 @@ contract AlajoCircles {
     error Reentrancy();
     error NotNamed();
     error NotBondOwner();
+    error UpgradeNotProposed();
+    error UpgradeNotReady();
 
     modifier nonReentrant() {
-        if (locked != 1) revert Reentrancy();
+        if (locked == 2) revert Reentrancy();
         locked = 2;
         _;
         locked = 1;
     }
 
-    constructor(ITapeOutCircuits cpu_, uint256 chipId_, address treasury_, uint16 feeBps_) {
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
+
+    /// @notice Runs once, through the proxy. `owner_` takes ownership here, so the deploying key never holds it.
+    function initialize(ITapeOutCircuits cpu_, uint256 chipId_, address treasury_, uint16 feeBps_, address owner_)
+        external
+        initializer
+    {
         (uint32 nIn, uint32 nOut, uint32 nState,) = cpu_.circuitInfo(chipId_);
         if (nIn != 8 || nOut != 15 || nState != 24) revert BadChip();
         if (feeBps_ > MAX_FEE_BPS || (feeBps_ > 0 && treasury_ == address(0))) revert BadParams();
+        __Ownable_init(owner_);
+        __Ownable2Step_init();
+        __UUPSUpgradeable_init();
         cpu = cpu_;
         chipId = chipId_;
         treasury = treasury_;
         feeBps = feeBps_;
+        locked = 1;
+    }
+
+    // ---------------------------------------------------------------- owner
+
+    /// @notice Where the circle fee goes. Cannot be zero while a fee is charged.
+    function setTreasury(address treasury_) external onlyOwner {
+        if (treasury_ == address(0) && feeBps > 0) revert BadParams();
+        emit TreasuryChanged(treasury, treasury_);
+        treasury = treasury_;
+    }
+
+    /// @notice The circle fee, capped at MAX_FEE_BPS (1%).
+    function setFeeBps(uint16 feeBps_) external onlyOwner {
+        if (feeBps_ > MAX_FEE_BPS || (feeBps_ > 0 && treasury == address(0))) revert BadParams();
+        emit FeeChanged(feeBps, feeBps_);
+        feeBps = feeBps_;
+    }
+
+    /// @notice Announces a new implementation. It can be applied with `upgradeToAndCall` after UPGRADE_DELAY.
+    function proposeUpgrade(address newImplementation) external onlyOwner {
+        if (newImplementation.code.length == 0) revert BadParams();
+        uint64 readyAt = uint64(block.timestamp) + UPGRADE_DELAY;
+        pendingImplementation = newImplementation;
+        upgradeReadyAt = readyAt;
+        emit UpgradeProposed(newImplementation, readyAt);
+    }
+
+    /// @notice Drops the announced implementation.
+    function cancelUpgrade() external onlyOwner {
+        address pending = pendingImplementation;
+        if (pending == address(0)) revert UpgradeNotProposed();
+        delete pendingImplementation;
+        delete upgradeReadyAt;
+        emit UpgradeCancelled(pending);
+    }
+
+    /// @notice The live implementation behind the proxy.
+    function implementation() external view returns (address) {
+        return ERC1967Utils.getImplementation();
+    }
+
+    function version() external pure virtual returns (string memory) {
+        return "1.0.0";
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {
+        if (newImplementation != pendingImplementation || upgradeReadyAt == 0) revert UpgradeNotProposed();
+        if (block.timestamp < upgradeReadyAt) revert UpgradeNotReady();
+        delete pendingImplementation;
+        delete upgradeReadyAt;
     }
 
     // ---------------------------------------------------------------- actions
@@ -203,15 +288,15 @@ contract AlajoCircles {
         if (c.phase != Phase.Finished) revert NotFinished();
         if (seat >= c.size) revert NotMember();
         Seat storage st = seats[id][seat];
-        address owner = st.backer == address(0) ? st.member : st.backer;
-        if (msg.sender != owner && msg.sender != st.member) revert NotBondOwner();
+        address bondOwner = st.backer == address(0) ? st.member : st.backer;
+        if (msg.sender != bondOwner && msg.sender != st.member) revert NotBondOwner();
         if (st.bondWithdrawn || st.bondLeft == 0) revert NothingToWithdraw();
         st.bondWithdrawn = true;
         uint128 amount = st.bondLeft;
         st.bondLeft = 0;
-        _push(c.token, owner, amount);
+        _push(c.token, bondOwner, amount);
         emit BondWithdrawn(id, st.member, seat, amount);
-        if (owner != st.member) emit BondReturned(id, owner, seat, amount);
+        if (bondOwner != st.member) emit BondReturned(id, bondOwner, seat, amount);
     }
 
     // ---------------------------------------------------------------- views

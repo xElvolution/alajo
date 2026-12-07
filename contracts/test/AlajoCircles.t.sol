@@ -8,6 +8,7 @@ import {ITapeOutCircuits} from "../src/ITapeOut.sol";
 import {NetlistCPU} from "./utils/NetlistCPU.sol";
 import {TestUSD} from "./utils/TestUSD.sol";
 import {AlajoSpec} from "./utils/AlajoSpec.sol";
+import {DeployCircles} from "./utils/DeployCircles.sol";
 
 /// Unit and fuzz tests. Every decision runs through the real Alajo netlist on a TAP-02 evaluator.
 contract AlajoCirclesTest is Test {
@@ -26,7 +27,7 @@ contract AlajoCirclesTest is Test {
         string memory sheet = vm.readFile(string.concat(vm.projectRoot(), "/test/fixtures/alajo.netlist.json"));
         cpu = new NetlistCPU();
         chip = cpu.tapeout(sheet.readBytes(".hex"), 8, 15);
-        circles = new AlajoCircles(ITapeOutCircuits(address(cpu)), chip, treasury, 50);
+        circles = DeployCircles.deploy(ITapeOutCircuits(address(cpu)), chip, treasury, 50, treasury);
         usd = new TestUSD();
         for (uint256 i = 0; i < 8; i++) {
             address a = address(uint160(0xA000 + i));
@@ -69,15 +70,17 @@ contract AlajoCirclesTest is Test {
 
     function test_rejectsWrongChip() public {
         uint256 other = cpu.tapeout(hex"0000000200000200000003000003", 1, 1);
+        AlajoCircles impl = new AlajoCircles();
         vm.expectRevert(AlajoCircles.BadChip.selector);
-        new AlajoCircles(ITapeOutCircuits(address(cpu)), other, treasury, 50);
+        DeployCircles.proxy(impl, ITapeOutCircuits(address(cpu)), other, treasury, 50, treasury);
     }
 
     function test_rejectsBadFee() public {
+        AlajoCircles impl = new AlajoCircles();
         vm.expectRevert(AlajoCircles.BadParams.selector);
-        new AlajoCircles(ITapeOutCircuits(address(cpu)), chip, treasury, 101);
+        DeployCircles.proxy(impl, ITapeOutCircuits(address(cpu)), chip, treasury, 101, treasury);
         vm.expectRevert(AlajoCircles.BadParams.selector);
-        new AlajoCircles(ITapeOutCircuits(address(cpu)), chip, address(0), 50);
+        DeployCircles.proxy(impl, ITapeOutCircuits(address(cpu)), chip, address(0), 50, treasury);
     }
 
     function test_createValidates() public {
