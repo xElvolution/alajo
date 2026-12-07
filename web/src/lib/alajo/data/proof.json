@@ -1,0 +1,8 @@
+{
+  "transitions": 4294967296,
+  "states": 16777216,
+  "inputs": 256,
+  "seconds": 40.6,
+  "netlistSha256": "e4214faf05be4a3e746531082f76124f5885bf1e647795c23e58892862732947",
+  "provedAt": "2026-12-07T03:52:46.373Z"
+}

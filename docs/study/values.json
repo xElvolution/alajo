@@ -1,0 +1,482 @@
+{
+ "mercury": {
+  "bodyFont": "arcadia, \"arcadia Fallback\"",
+  "bodyBg": "rgba(0, 0, 0, 0)",
+  "bodyColor": "rgb(0, 0, 0)",
+  "bodySize": "16px",
+  "h1": {
+   "sel": "h1",
+   "text": "Radically different banking",
+   "font": "arcadiaDisplay, \"arcadiaDisplay Fallback\"",
+   "size": "45.0784px",
+   "weight": "480",
+   "lh": "49.5862px",
+   "ls": "normal",
+   "color": "rgb(237, 237, 243)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px solid rgb(237, 237, 243)"
+  },
+  "h2": {
+   "sel": "h2",
+   "text": "Loved by 450K+ of the most ambitious entrepreneurs on the pl",
+   "font": "arcadiaDisplay, \"arcadiaDisplay Fallback\"",
+   "size": "42px",
+   "weight": "480",
+   "lh": "48.3px",
+   "ls": "0.42px",
+   "color": "rgb(237, 237, 243)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px solid rgb(237, 237, 243)"
+  },
+  "p": {
+   "sel": "p",
+   "text": "Personal",
+   "font": "arcadia, \"arcadia Fallback\"",
+   "size": "14px",
+   "weight": "420",
+   "lh": "14px",
+   "ls": "0.07px",
+   "color": "rgb(237, 237, 243)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px solid rgb(237, 237, 243)"
+  },
+  "btns": [
+   {
+    "text": "Launch demo",
+    "bg": "rgba(175, 178, 206, 0.2)",
+    "color": "rgb(237, 237, 243)",
+    "radius": "40px",
+    "pad": "0px 16px",
+    "h": 32,
+    "font": "arcadia, \"arcadia Fallback\"",
+    "size": "14px",
+    "weight": "420"
+   },
+   {
+    "text": "Open account",
+    "bg": "rgb(82, 102, 235)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "32px",
+    "pad": "0px 16px",
+    "h": 32,
+    "font": "arcadia, \"arcadia Fallback\"",
+    "size": "14px",
+    "weight": "420"
+   },
+   {
+    "text": "Open account",
+    "bg": "rgb(82, 102, 235)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "32px",
+    "pad": "0px 20px",
+    "h": 40,
+    "font": "arcadia, \"arcadia Fallback\"",
+    "size": "16px",
+    "weight": "420"
+   },
+   {
+    "text": "Contact sales",
+    "bg": "rgba(175, 178, 206, 0.2)",
+    "color": "rgb(237, 237, 243)",
+    "radius": "40px",
+    "pad": "0px 20px",
+    "h": 40,
+    "font": "arcadia, \"arcadia Fallback\"",
+    "size": "16px",
+    "weight": "420"
+   }
+  ],
+  "cards": [
+   {
+    "radius": "12px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "border": "0px solid rgb(0, 0, 0)",
+    "shadow": "none"
+   },
+   {
+    "radius": "12px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "border": "0px solid rgb(0, 0, 0)",
+    "shadow": "none"
+   },
+   {
+    "radius": "12px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "border": "0px solid rgb(0, 0, 0)",
+    "shadow": "none"
+   },
+   {
+    "radius": "12px",
+    "bg": "rgba(0, 0, 0, 0)",
+    "border": "0px solid rgb(0, 0, 0)",
+    "shadow": "none"
+   }
+  ]
+ },
+ "monzo": {
+  "bodyFont": "MonzoSansText, sans-serif",
+  "bodyBg": "rgb(255, 255, 255)",
+  "bodyColor": "rgb(0, 0, 0)",
+  "bodySize": "16px",
+  "h1": {
+   "sel": "h1",
+   "text": "Spend your money on life, not your life on money",
+   "font": "MonzoSansDisplay, sans-serif",
+   "size": "48.8288px",
+   "weight": "800",
+   "lh": "58.5946px",
+   "ls": "normal",
+   "color": "rgb(255, 255, 255)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(255, 255, 255)"
+  },
+  "h2": {
+   "sel": "h2",
+   "text": "Get the most out of Monzo",
+   "font": "MonzoSansDisplay, sans-serif",
+   "size": "39.0624px",
+   "weight": "800",
+   "lh": "46.8749px",
+   "ls": "normal",
+   "color": "rgb(9, 23, 35)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(9, 23, 35)"
+  },
+  "p": {
+   "sel": "p",
+   "text": "It all starts with our personal current account",
+   "font": "MonzoSansText, sans-serif",
+   "size": "16px",
+   "weight": "400",
+   "lh": "22.4px",
+   "ls": "normal",
+   "color": "rgb(0, 0, 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(0, 0, 0)"
+  },
+  "btns": [
+   {
+    "text": "Sign up",
+    "bg": "rgb(9, 23, 35)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "500px",
+    "pad": "12px 24px",
+    "h": 51,
+    "font": "MonzoSansText, sans-serif",
+    "size": "16px",
+    "weight": "600"
+   },
+   {
+    "text": "Open a free Monzo account",
+    "bg": "rgb(255, 255, 255)",
+    "color": "rgb(9, 23, 35)",
+    "radius": "500px",
+    "pad": "12px 24px",
+    "h": 48,
+    "font": "MonzoSansText, sans-serif",
+    "size": "16px",
+    "weight": "600"
+   },
+   {
+    "text": "Open a free Monzo account",
+    "bg": "rgb(9, 23, 35)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "128px",
+    "pad": "0px 24px",
+    "h": 48,
+    "font": "MonzoSansText, sans-serif",
+    "size": "16px",
+    "weight": "400"
+   },
+   {
+    "text": "Open a free Monzo account",
+    "bg": "rgb(9, 23, 35)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "128px",
+    "pad": "0px 24px",
+    "h": 48,
+    "font": "MonzoSansText, sans-serif",
+    "size": "16px",
+    "weight": "400"
+   }
+  ],
+  "cards": [
+   {
+    "radius": "64px",
+    "bg": "rgb(255, 255, 255)",
+    "border": "0px none rgb(0, 0, 0)",
+    "shadow": "none"
+   },
+   {
+    "radius": "64px",
+    "bg": "rgb(242, 248, 243)",
+    "border": "0px none rgb(9, 23, 35)",
+    "shadow": "none"
+   },
+   {
+    "radius": "64px",
+    "bg": "rgb(17, 34, 49)",
+    "border": "0px none rgb(9, 23, 35)",
+    "shadow": "none"
+   },
+   {
+    "radius": "64px",
+    "bg": "rgb(242, 248, 243)",
+    "border": "0px none rgb(9, 23, 35)",
+    "shadow": "none"
+   }
+  ]
+ },
+ "linear": {
+  "bodyFont": "\"Inter Variable\", \"SF Pro Display\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Open Sans\", \"Helvetica Neue\", sans-serif",
+  "bodyBg": "rgb(8, 9, 10)",
+  "bodyColor": "rgb(247, 248, 248)",
+  "bodySize": "16px",
+  "h1": {
+   "sel": "h1",
+   "text": "The product development\nsystem for teams and agents\nThe prod",
+   "font": "\"Inter Variable\", \"SF Pro Display\", -apple-system, BlinkMacSystemFont, \"Segoe UI",
+   "size": "64px",
+   "weight": "510",
+   "lh": "64px",
+   "ls": "-1.408px",
+   "color": "rgb(247, 248, 248)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(247, 248, 248)"
+  },
+  "h2": {
+   "sel": "h2",
+   "text": "A new species of product tool. Purpose-built for modern team",
+   "font": "\"Inter Variable\", \"SF Pro Display\", -apple-system, BlinkMacSystemFont, \"Segoe UI",
+   "size": "40px",
+   "weight": "510",
+   "lh": "44px",
+   "ls": "-0.88px",
+   "color": "rgb(138, 143, 152)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px 32px",
+   "border": "0px none rgb(138, 143, 152)"
+  },
+  "p": {
+   "sel": "p",
+   "text": "Purpose-built for planning and building products. Designed f",
+   "font": "\"Inter Variable\", \"SF Pro Display\", -apple-system, BlinkMacSystemFont, \"Segoe UI",
+   "size": "15px",
+   "weight": "400",
+   "lh": "24px",
+   "ls": "-0.165px",
+   "color": "rgb(138, 143, 152)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(138, 143, 152)"
+  },
+  "btns": [
+   {
+    "text": "Skip to content \u2192",
+    "bg": "rgb(94, 106, 210)",
+    "color": "rgb(255, 255, 255)",
+    "radius": "0px",
+    "pad": "0px 16px",
+    "h": 32,
+    "font": "\"Inter Variable\", \"SF Pro Display\", -app",
+    "size": "14px",
+    "weight": "510"
+   },
+   {
+    "text": "Sign up",
+    "bg": "rgb(229, 229, 230)",
+    "color": "rgb(8, 9, 10)",
+    "radius": "9999px",
+    "pad": "0px 12px",
+    "h": 32,
+    "font": "\"Inter Variable\", \"SF Pro Display\", -app",
+    "size": "13px",
+    "weight": "510"
+   },
+   {
+    "text": "",
+    "bg": "rgba(255, 255, 255, 0.05)",
+    "color": "rgb(98, 102, 109)",
+    "radius": "50%",
+    "pad": "0px",
+    "h": 32,
+    "font": "\"Inter Variable\", \"SF Pro Display\", -app",
+    "size": "13.3333px",
+    "weight": "400"
+   },
+   {
+    "text": "Get started",
+    "bg": "rgb(229, 229, 230)",
+    "color": "rgb(8, 9, 10)",
+    "radius": "9999px",
+    "pad": "0px 20px",
+    "h": 44,
+    "font": "\"Inter Variable\", \"SF Pro Display\", -app",
+    "size": "16px",
+    "weight": "510"
+   }
+  ],
+  "cards": [
+   {
+    "radius": "12px",
+    "bg": "rgb(9, 10, 11)",
+    "border": "0px none rgb(247, 248, 248)",
+    "shadow": "none"
+   },
+   {
+    "radius": "12px",
+    "bg": "rgb(16, 17, 18)",
+    "border": "1px solid rgba(255, 255, 255, 0.08)",
+    "shadow": "none"
+   },
+   {
+    "radius": "8px",
+    "bg": "rgba(255, 255, 255, 0.01)",
+    "border": "1px solid rgba(255, 255, 255, 0.05)",
+    "shadow": "rgba(0, 0, 0, 0.2) 0px 0px 0px 2px"
+   },
+   {
+    "radius": "9px",
+    "bg": "rgb(15, 16, 17)",
+    "border": "1px solid rgba(255, 255, 255, 0.08)",
+    "shadow": "rgba(0, 0, 0, 0.2) 0px 0px 0px 1px"
+   }
+  ]
+ },
+ "wise": {
+  "bodyFont": "Inter, Vazirmatn, \"Noto Sans SC\", \"Zen Kaku Gothic Antique\", \"Noto Sans KR\", \"Noto Sans Thai\", \"Noto Sans Hebrew\", Helvetica, Arial, sans-serif",
+  "bodyBg": "rgba(0, 0, 0, 0)",
+  "bodyColor": "rgb(69, 71, 69)",
+  "bodySize": "18px",
+  "h1": {
+   "sel": "h1",
+   "text": "The international account that saves you money",
+   "font": "\"Wise Sans\", Inter, Rubik, \"Noto Sans SC\", \"Zen Kaku Gothic Antique\", \"Noto Sans",
+   "size": "96px",
+   "weight": "800",
+   "lh": "83.808px",
+   "ls": "normal",
+   "color": "rgb(22, 51, 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(22, 51, 0)"
+  },
+  "h2": {
+   "sel": "h2",
+   "text": "We move billions for millions worldwide, every year",
+   "font": "Inter, Vazirmatn, \"Noto Sans SC\", \"Zen Kaku Gothic Antique\", \"Noto Sans KR\", \"No",
+   "size": "32px",
+   "weight": "600",
+   "lh": "35.2px",
+   "ls": "-0.96px",
+   "color": "rgb(14, 15, 12)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(14, 15, 12)"
+  },
+  "p": {
+   "sel": "p",
+   "text": "Wise Current Account",
+   "font": "\"Wise Sans\", Inter, Rubik, \"Noto Sans SC\", \"Zen Kaku Gothic Antique\", \"Noto Sans",
+   "size": "40px",
+   "weight": "800",
+   "lh": "40px",
+   "ls": "normal",
+   "color": "rgb(22, 51, 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "radius": "0px",
+   "pad": "0px",
+   "border": "0px none rgb(22, 51, 0)"
+  },
+  "btns": [
+   {
+    "text": "Sign up",
+    "bg": "rgb(22, 51, 0)",
+    "color": "rgb(159, 232, 112)",
+    "radius": "9999px",
+    "pad": "8px 12px",
+    "h": 32,
+    "font": "Inter, Vazirmatn, \"Noto Sans SC\", \"Zen K",
+    "size": "18px",
+    "weight": "600"
+   },
+   {
+    "text": "Open an account in minutes",
+    "bg": "rgb(22, 51, 0)",
+    "color": "rgb(159, 232, 112)",
+    "radius": "9999px",
+    "pad": "12px 16px",
+    "h": 48,
+    "font": "Inter, Vazirmatn, \"Noto Sans SC\", \"Zen K",
+    "size": "18px",
+    "weight": "600"
+   },
+   {
+    "text": "Send money now",
+    "bg": "rgba(62, 59, 7, 0.07)",
+    "color": "rgb(22, 51, 0)",
+    "radius": "9999px",
+    "pad": "12px 16px",
+    "h": 48,
+    "font": "Inter, Vazirmatn, \"Noto Sans SC\", \"Zen K",
+    "size": "18px",
+    "weight": "600"
+   },
+   {
+    "text": "1 GBP = 1.2000 EUR\nGuaranteed ",
+    "bg": "rgba(62, 59, 7, 0.07)",
+    "color": "rgb(14, 15, 12)",
+    "radius": "9999px",
+    "pad": "8px 12px 8px 16px",
+    "h": 40,
+    "font": "Inter, Vazirmatn, \"Noto Sans SC\", \"Zen K",
+    "size": "14px",
+    "weight": "400"
+   }
+  ],
+  "cards": [
+   {
+    "radius": "27.5385px 27.5385px 36.718px 36.718px",
+    "bg": "rgb(33, 35, 29)",
+    "border": "0px none rgb(236, 249, 249)",
+    "shadow": "none"
+   },
+   {
+    "radius": "36.718px",
+    "bg": "rgb(255, 255, 255)",
+    "border": "0px none rgb(69, 71, 69)",
+    "shadow": "rgba(0, 0, 0, 0.15) 0px 10px 32px 0px, rgba(0, 0, 0, 0.04) 0px 40px 40px 0px"
+   },
+   {
+    "radius": "27.5385px",
+    "bg": "rgb(22, 51, 0)",
+    "border": "0px none rgb(232, 235, 230)",
+    "shadow": "none"
+   },
+   {
+    "radius": "27.5385px",
+    "bg": "rgb(160, 225, 225)",
+    "border": "0px none rgb(13, 14, 12)",
+    "shadow": "none"
+   }
+  ]
+ }
+}

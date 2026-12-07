@@ -1,0 +1,151 @@
+{
+  "measuredAt": "2026-12-07T04:14:42.347Z",
+  "processor": "0xAa13ae45b0B2D52f210Ad7Ef12997113a0ebAF21",
+  "gasPriceWei": "20000001",
+  "fees": {
+    "mintPrice": "0",
+    "protocolFee": "660000000000000",
+    "tapeoutFee": "1300000000000000"
+  },
+  "steps": [
+    {
+      "step": "Mint 465 NAND",
+      "gas": 83611,
+      "valueOkb": "0.00066",
+      "costOkb": "0.000661672220083611"
+    },
+    {
+      "step": "Mint 24 LATCH",
+      "gas": 83634,
+      "valueOkb": "0.00066",
+      "costOkb": "0.000661672680083634"
+    },
+    {
+      "step": "Tape out the Alajo chip",
+      "gas": 1590184,
+      "valueOkb": "0.0013",
+      "costOkb": "0.001331803681590184"
+    },
+    {
+      "step": "Deploy AlajoCircles",
+      "gas": 1931920,
+      "valueOkb": "0",
+      "costOkb": "0.00003863840193192"
+    },
+    {
+      "step": "Approve USDT0",
+      "gas": 53449,
+      "valueOkb": "0",
+      "costOkb": "0.000001068980053449"
+    },
+    {
+      "step": "Approve USDT0",
+      "gas": 53449,
+      "valueOkb": "0",
+      "costOkb": "0.000001068980053449"
+    },
+    {
+      "step": "Approve USDT0",
+      "gas": 53449,
+      "valueOkb": "0",
+      "costOkb": "0.000001068980053449"
+    },
+    {
+      "step": "Create circle (seat 1, bond)",
+      "gas": 309622,
+      "valueOkb": "0",
+      "costOkb": "0.000006192440309622"
+    },
+    {
+      "step": "Join (seat 2)",
+      "gas": 140323,
+      "valueOkb": "0",
+      "costOkb": "0.000002806460140323"
+    },
+    {
+      "step": "Join (seat 3, starts round 1)",
+      "gas": 147306,
+      "valueOkb": "0",
+      "costOkb": "0.000002946120147306"
+    },
+    {
+      "step": "Pay round 1, seat 2",
+      "gas": 1224445,
+      "valueOkb": "0",
+      "costOkb": "0.000024488901224445"
+    },
+    {
+      "step": "Pay round 1, seat 3",
+      "gas": 1224808,
+      "valueOkb": "0",
+      "costOkb": "0.000024496161224808"
+    },
+    {
+      "step": "Pay round 1, seat 1 (closes, pays seat 1)",
+      "gas": 2399888,
+      "valueOkb": "0",
+      "costOkb": "0.000047997762399888"
+    },
+    {
+      "step": "Pay round 2, seat 1",
+      "gas": 1224618,
+      "valueOkb": "0",
+      "costOkb": "0.000024492361224618"
+    },
+    {
+      "step": "Pay round 2, seat 2",
+      "gas": 1225114,
+      "valueOkb": "0",
+      "costOkb": "0.000024502281225114"
+    },
+    {
+      "step": "Close round 2 (seat 3 slashed, pays seat 2)",
+      "gas": 1262805,
+      "valueOkb": "0",
+      "costOkb": "0.000025256101262805"
+    },
+    {
+      "step": "Pay round 3, seat 1",
+      "gas": 1225287,
+      "valueOkb": "0",
+      "costOkb": "0.000024505741225287"
+    },
+    {
+      "step": "Pay round 3, seat 2",
+      "gas": 1225783,
+      "valueOkb": "0",
+      "costOkb": "0.000024515661225783"
+    },
+    {
+      "step": "Pay round 3, seat 3 (closes, pays seat 3)",
+      "gas": 2403708,
+      "valueOkb": "0",
+      "costOkb": "0.000048074162403708"
+    },
+    {
+      "step": "Withdraw bond, seat 1",
+      "gas": 85947,
+      "valueOkb": "0",
+      "costOkb": "0.000001718940085947"
+    },
+    {
+      "step": "Withdraw bond, seat 2",
+      "gas": 81147,
+      "valueOkb": "0",
+      "costOkb": "0.000001622940081147"
+    }
+  ],
+  "deploy": {
+    "gas": 3689349,
+    "feesOkb": "0.00262",
+    "totalOkb": "0.002693786983689349"
+  },
+  "circleRun": {
+    "gas": 14341148,
+    "totalOkb": "0.000286822974341148"
+  },
+  "total": {
+    "okb": "0.002980609958030497",
+    "withTenfoldGasHeadroomOkb": "0.00622609958030497"
+  }
+}

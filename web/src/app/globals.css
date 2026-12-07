@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/*
+ * Alajo, market day. One confident orange (ajo orange), grounded cocoa and shea neutrals,
+ * green only for paid, red only for missed. Light first, dark follows the OS.
+ * Every colour is a variable so a slab can flip its own text tokens and nothing inside it turns invisible.
+ */
+:root {
+  color-scheme: light;
+  --paper: #faf6f0;
+  --sand: #f2eae0;
+  --card: #ffffff;
+  --ink: #1e1712;
+  --ink-2: #5c4f45;
+  --ink-3: #6e6157;
+  --line: #e7ddd1;
+  --line-2: #d3c4b3;
+  --orange: #f26b1d;
+  --brand: #f26b1d;
+  --on-orange: #1e1712;
+  --ember: #b4460c;
+  --wash: #fde6d5;
+  --night: #241a14;
+  --paid: #13703f;
+  --missed: #b81f35;
+  --shadow: 0 1px 2px rgba(30, 23, 18, 0.05), 0 10px 30px -18px rgba(30, 23, 18, 0.22);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #120e0b;
+    --sand: #1d1712;
+    --card: #1a1410;
+    --ink: #faf3ea;
+    --ink-2: #d4c6b8;
+    --ink-3: #ab9c8f;
+    --line: rgba(250, 240, 230, 0.09);
+    --line-2: rgba(250, 240, 230, 0.19);
+    --orange: #ff7a2f;
+    --brand: #ff7a2f;
+    --on-orange: #1e1712;
+    --ember: #ff9a5c;
+    --wash: rgba(255, 122, 47, 0.14);
+    --night: #261c16;
+    --paid: #4cc27e;
+    --missed: #ff6b7c;
+    --shadow: none;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-sand: var(--sand);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-orange: var(--orange);
+  --color-on-orange: var(--on-orange);
+  --color-ember: var(--ember);
+  --color-wash: var(--wash);
+  --color-night: var(--night);
+  --color-paid: var(--paid);
+  --color-missed: var(--missed);
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-wide: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --ease-snap: cubic-bezier(0.25, 1, 0.3, 1);
+}
+
+html { background: var(--paper); color: var(--ink); }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; min-height: 100dvh; overflow-x: hidden; }
+::selection { background: var(--orange); color: var(--on-orange); }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+/* Type. Wide is Archivo stretched to 112%: market signage for headlines and the one big figure. */
+.wide { font-family: var(--font-wide); font-stretch: 112%; font-weight: 800; letter-spacing: -0.035em; line-height: 0.98; }
+.wide-num { font-family: var(--font-wide); font-stretch: 108%; font-weight: 750; letter-spacing: -0.04em; line-height: 0.92; font-variant-numeric: tabular-nums lining-nums; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.mono { font-family: var(--font-mono); font-size: 0.85em; letter-spacing: -0.01em; }
+
+@layer components {
+  /* Surfaces */
+  .card { border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .well { border-radius: 10px; background: var(--sand); }
+  .rule { border-color: var(--line); }
+
+  /* The orange slab: one per screen at most. Flips text tokens to cocoa so nothing inside is unreadable. */
+  .slab-orange { border-radius: 16px; background: var(--brand); color: var(--on-orange); --orange: #fff4ea; --on-orange: #1e1712;
+    --ink: #1e1712; --ink-2: #2e1f15; --ink-3: #36261b; --line: rgba(30, 23, 18, 0.16); --line-2: rgba(30, 23, 18, 0.3);
+    --card: rgba(255, 248, 240, 0.9); --sand: rgba(30, 23, 18, 0.08); --paid: #0d5a31; --missed: #8f0f22; --ember: #1e1712; --wash: rgba(30, 23, 18, 0.08); }
+  /* The night slab: cocoa block with shea text, for the screens where orange would shout. */
+  .slab-night { border-radius: 16px; background: var(--night); color: #faf3ea;
+    --ink: #faf3ea; --ink-2: #d9ccbf; --ink-3: #b3a395; --line: rgba(250, 240, 230, 0.12); --line-2: rgba(250, 240, 230, 0.24);
+    --sand: rgba(250, 240, 230, 0.06); --card: rgba(250, 240, 230, 0.05); --paid: #5fd08f; --missed: #ff8190; --ember: #ffa36a; --wash: rgba(255, 122, 47, 0.16); }
+  @media (prefers-color-scheme: dark) { .slab-night { border: 1px solid rgba(250, 240, 230, 0.08); } }
+
+  /* Actions: squared, never pills */
+  .act { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 48px; padding: 0 1.25rem; border-radius: 8px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; border: 1.5px solid transparent;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s var(--ease-snap); }
+  .act:active { transform: translateY(1px); }
+  .act-orange { background: var(--orange); color: var(--on-orange); }
+  .act-orange:hover { background: color-mix(in oklab, var(--orange) 88%, black); }
+  .act-ink { background: var(--ink); color: var(--paper); }
+  .act-ink:hover { background: color-mix(in oklab, var(--ink) 85%, var(--orange)); }
+  .act-line { background: transparent; color: var(--ink); border-color: var(--line-2); }
+  .act-line:hover { border-color: var(--ink); }
+  .act-sm { min-height: 38px; padding: 0 0.85rem; font-size: 14px; border-radius: 7px; }
+  .act:disabled { pointer-events: none; background: color-mix(in oklab, var(--ink) 9%, transparent); color: var(--ink-3); border-color: transparent; }
+  .slab-orange .act-orange { background: var(--ink); color: #fff3e8; }
+  .slab-night .act-ink { background: #faf3ea; color: #1e1712; }
+
+  /* Tags: small squared status labels */
+  .tag { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; border-radius: 4px; padding: 0.18rem 0.45rem;
+    font-size: 12.5px; font-weight: 650; line-height: 1.3; background: color-mix(in oklab, var(--ink) 7%, transparent); color: var(--ink-2); }
+  .tag-orange { background: var(--wash); color: var(--ember); }
+  .tag-paid { background: color-mix(in oklab, var(--paid) 13%, transparent); color: var(--paid); }
+  .tag-missed { background: color-mix(in oklab, var(--missed) 12%, transparent); color: var(--missed); }
+
+  .field { display: block; width: 100%; height: 48px; padding: 0 14px; border-radius: 8px; background: var(--card); border: 1.5px solid var(--line-2); color: var(--ink); font-size: 16px; outline: none; transition: border-color 0.15s; }
+  .field:focus { border-color: var(--orange); }
+  .field::placeholder { color: var(--ink-3); }
+
+  .tiles { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+}
+
+/* Woven band: the strip pattern of aso oke cloth, drawn in the current colour. Decorative only. */
+.weave { background-image: repeating-linear-gradient(90deg, currentColor 0 10px, transparent 10px 14px, currentColor 14px 16px, transparent 16px 22px); }
+
+@keyframes in-up { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.in-up { animation: in-up 0.55s var(--ease-snap) both; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.live-dot { animation: blink 1.6s ease-in-out infinite; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 80s linear infinite; transform-origin: center; transform-box: fill-box; }
+
+.sk { display: inline-block; border-radius: 6px; background: linear-gradient(90deg, color-mix(in oklab, var(--ink) 6%, transparent), color-mix(in oklab, var(--ink) 12%, transparent), color-mix(in oklab, var(--ink) 6%, transparent));
+  background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+@keyframes sk { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Logo: the orange segment steps round the ring the way the pot does */
+@keyframes seg-step { 0%, 12.4% { fill: var(--orange); } 12.5%, 100% { fill: currentColor; } }
+.alajo-seg { animation: seg-step 6.4s steps(1, end) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .in-up, .live-dot, .spin-slow, .sk, .alajo-seg { animation: none !important; }
+}

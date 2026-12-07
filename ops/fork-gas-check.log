@@ -1,0 +1,13 @@
+create(5 seats, 10 USDT0, bond 10)  309608 gas, status 1
+join seat 1  140323 gas, status 1
+join seat 2  140323 gas, status 1
+join seat 3  140323 gas, status 1
+join last seat (starts)  147306 gas, status 1
+contribute seat 0 (one step)  1224391 gas, status 1
+contribute seat 1 (one step)  1224887 gas, status 1
+contribute seat 2 (one step)  1225250 gas, status 1
+contribute seat 3 (one step)  1225746 gas, status 1
+contribute seat 4 (step + close step + payout)  2406186 gas, status 1
+closeRound with one miss (step + slash + payout)  1263368 gas, status 1
+projectedOrder: [3, 4, 2]
+chip step, raw read: 1180160

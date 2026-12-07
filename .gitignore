@@ -1,0 +1,12 @@
+node_modules/
+.next/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+ops/anvil.log
+.env*
+!.env.example
+*.tsbuildinfo
+web/node_modules/
+web/.next/
+web/next-env.d.ts

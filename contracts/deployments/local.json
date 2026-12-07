@@ -1,0 +1,9 @@
+{
+  "block": 77846744,
+  "chainId": 196,
+  "chipId": 8,
+  "circles": "0xB72b4F30aACD03d70b1b64173b2171a3000A3c3B",
+  "cpu": "0xAa13ae45b0B2D52f210Ad7Ef12997113a0ebAF21",
+  "feeBps": 50,
+  "treasury": "0xa1a1000000000000000000000000000000007ea5"
+}
