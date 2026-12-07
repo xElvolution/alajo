@@ -99,7 +99,7 @@ contract ForkTest is Test {
         }
         assertEq(uint8(circles.getCircle(id).phase), uint8(AlajoCircles.Phase.Finished));
         for (uint256 i = 0; i < 5; i++) {
-            if (circles.getSeat(id, uint8(i)).bondLeft > 0) { vm.prank(m[i]); circles.withdrawBond(id); }
+            if (circles.getSeat(id, uint8(i)).bondLeft > 0) { vm.prank(m[i]); circles.withdrawBond(id, uint8(i)); }
         }
         assertEq(IERC20x(USDT0).balanceOf(address(circles)), 0, "nothing left behind");
     }

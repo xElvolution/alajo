@@ -89,8 +89,8 @@ async function run() {
     await call("Pay round 3, seat 1", members[0], "contribute", [1n]);
     await call("Pay round 3, seat 2", members[1], "contribute", [1n]);
     await call("Pay round 3, seat 3 (closes, pays seat 3)", members[2], "contribute", [1n]);
-    await call("Withdraw bond, seat 1", members[0], "withdrawBond", [1n]);
-    await call("Withdraw bond, seat 2", members[1], "withdrawBond", [1n]);
+    await call("Withdraw bond, seat 1", members[0], "withdrawBond", [1n, 0]);
+    await call("Withdraw bond, seat 2", members[1], "withdrawBond", [1n, 1]);
 
     const gasPrice = await main.getGasPrice();
     const fmt = (l: Line[]) => {

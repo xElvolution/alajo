@@ -19,6 +19,11 @@ interface IERC20 {
 ///        state  3 bytes  received bitmap, deferred bitmap, paid bitmap (seat i = bit i)
 ///        input  1 byte   op (0 contribute, 1 close, 2 read) | seat << 2 | (size - 1) << 5
 ///        output 2 bytes  accepted, payout, recipient(3), slash(8), done, allPaid
+///
+///      Backed seats: a member can name a backer, and the backer can then take the seat for the member
+///      by posting the bond from their own wallet (`joinFor`). The chip is unchanged and still decides
+///      every slash; the slash simply comes out of the backer's bond, and whatever is left at the end goes
+///      back to the backer. Anyone can pay a round for a member (`contributeFor`).
 contract AlajoCircles {
     uint8 internal constant OP_CONTRIBUTE = 0;
     uint8 internal constant OP_CLOSE = 1;
@@ -50,6 +55,7 @@ contract AlajoCircles {
 
     struct Seat {
         address member;
+        address backer; // who posted the bond, or zero when the member posted it
         uint128 bondLeft;
         uint128 received; // total pot collected
         uint8 missed;
@@ -65,6 +71,8 @@ contract AlajoCircles {
     mapping(uint256 => Circle) internal circles;
     mapping(uint256 => mapping(uint8 => Seat)) internal seats;
     mapping(uint256 => mapping(address => uint8)) public seatPlusOne;
+    /// @notice The backer a member has agreed to, per circle, until the seat is taken.
+    mapping(uint256 => mapping(address => address)) public backerNamed;
 
     uint256 private locked = 1;
 
@@ -77,6 +85,10 @@ contract AlajoCircles {
     event RoundClosed(uint256 indexed id, uint8 round, bytes3 state, uint16 outputs, uint64 nextDue);
     event Finished(uint256 indexed id);
     event BondWithdrawn(uint256 indexed id, address indexed member, uint8 seat, uint128 amount);
+    event BackerNamed(uint256 indexed id, address indexed member, address indexed backer);
+    event Backed(uint256 indexed id, address indexed backer, address indexed member, uint8 seat, uint128 bond);
+    event PaidFor(uint256 indexed id, address indexed payer, address indexed member, uint8 seat, uint8 round);
+    event BondReturned(uint256 indexed id, address indexed to, uint8 seat, uint128 amount);
 
     error BadChip();
     error BadParams();
@@ -90,6 +102,8 @@ contract AlajoCircles {
     error NothingToWithdraw();
     error TransferFailed();
     error Reentrancy();
+    error NotNamed();
+    error NotBondOwner();
 
     modifier nonReentrant() {
         if (locked != 1) revert Reentrancy();
@@ -129,33 +143,48 @@ contract AlajoCircles {
         c.size = size;
         c.name = name;
         emit CircleCreated(id, msg.sender, token, contribution, bond, period, size, name);
-        _join(id, c);
+        _join(id, c, msg.sender, address(0));
     }
 
     /// @notice Locks the bond and takes the next seat. The circle starts when the last seat fills.
     function join(uint256 id) external nonReentrant {
         Circle storage c = circles[id];
         if (c.phase != Phase.Open || c.size == 0) revert NotOpen();
-        _join(id, c);
+        _join(id, c, msg.sender, address(0));
+    }
+
+    /// @notice A member agrees to be backed by `backer` in an open circle. No money moves. Naming
+    ///         zero clears it. The member can still join and post their own bond instead.
+    function nameBacker(uint256 id, address backer) external {
+        Circle storage c = circles[id];
+        if (c.phase != Phase.Open || c.size == 0) revert NotOpen();
+        if (backer == msg.sender) revert BadParams();
+        if (seatPlusOne[id][msg.sender] != 0) revert AlreadyJoined();
+        backerNamed[id][msg.sender] = backer;
+        emit BackerNamed(id, msg.sender, backer);
+    }
+
+    /// @notice The named backer takes the next seat for `member` and posts the bond from their own
+    ///         wallet. Slashes come out of that bond, and what is left goes back to the backer.
+    function joinFor(uint256 id, address member) external nonReentrant {
+        Circle storage c = circles[id];
+        if (c.phase != Phase.Open || c.size == 0) revert NotOpen();
+        if (member == address(0) || member == msg.sender) revert BadParams();
+        if (backerNamed[id][member] != msg.sender) revert NotNamed();
+        _join(id, c, member, msg.sender);
+        emit Backed(id, msg.sender, member, c.joined - 1, c.bond);
     }
 
     /// @notice Pays this round's share. The chip decides whether it is accepted. When every seat has
     ///         paid, the round closes in the same transaction and the pot goes out.
     function contribute(uint256 id) external nonReentrant {
-        Circle storage c = circles[id];
-        if (c.phase != Phase.Running) revert NotRunning();
-        uint8 s = seatPlusOne[id][msg.sender];
-        if (s == 0) revert NotMember();
-        uint8 seat = s - 1;
+        _contribute(id, msg.sender);
+    }
 
-        (bytes3 next, uint16 out) = _step(c, OP_CONTRIBUTE, seat);
-        if (out & 1 == 0) revert Rejected();
-        c.state = next;
-        c.pot += c.contribution;
-        _pull(c.token, msg.sender, c.contribution);
-        emit Contributed(id, msg.sender, seat, c.round, c.contribution, next);
-
-        if ((out >> 14) & 1 == 1) _close(id, c);
+    /// @notice Pays this round's share for `member` from the caller's wallet. The chip treats it
+    ///         exactly like the member paying.
+    function contributeFor(uint256 id, address member) external nonReentrant {
+        _contribute(id, member);
     }
 
     /// @notice Closes the round once it is due. Anyone can call it. Seats that did not pay are slashed
@@ -167,19 +196,22 @@ contract AlajoCircles {
         _close(id, c);
     }
 
-    /// @notice After the last payout, each seat takes back whatever is left of its bond.
-    function withdrawBond(uint256 id) external nonReentrant {
+    /// @notice After the last payout, whatever is left of a seat's bond goes back to whoever posted it:
+    ///         the backer for a backed seat, otherwise the member. The member or the backer can call it.
+    function withdrawBond(uint256 id, uint8 seat) external nonReentrant {
         Circle storage c = circles[id];
         if (c.phase != Phase.Finished) revert NotFinished();
-        uint8 s = seatPlusOne[id][msg.sender];
-        if (s == 0) revert NotMember();
-        Seat storage st = seats[id][s - 1];
+        if (seat >= c.size) revert NotMember();
+        Seat storage st = seats[id][seat];
+        address owner = st.backer == address(0) ? st.member : st.backer;
+        if (msg.sender != owner && msg.sender != st.member) revert NotBondOwner();
         if (st.bondWithdrawn || st.bondLeft == 0) revert NothingToWithdraw();
         st.bondWithdrawn = true;
         uint128 amount = st.bondLeft;
         st.bondLeft = 0;
-        _push(c.token, msg.sender, amount);
-        emit BondWithdrawn(id, msg.sender, s - 1, amount);
+        _push(c.token, owner, amount);
+        emit BondWithdrawn(id, st.member, seat, amount);
+        if (owner != st.member) emit BondReturned(id, owner, seat, amount);
     }
 
     // ---------------------------------------------------------------- views
@@ -207,19 +239,39 @@ contract AlajoCircles {
 
     // ---------------------------------------------------------------- internals
 
-    function _join(uint256 id, Circle storage c) internal {
-        if (seatPlusOne[id][msg.sender] != 0) revert AlreadyJoined();
+    /// @dev `backer` posts the bond; zero means the member does. A backed seat records the backer.
+    function _join(uint256 id, Circle storage c, address member, address backer) internal {
+        if (seatPlusOne[id][member] != 0) revert AlreadyJoined();
         uint8 seat = c.joined;
         c.joined = seat + 1;
-        seatPlusOne[id][msg.sender] = seat + 1;
-        seats[id][seat] = Seat({member: msg.sender, bondLeft: c.bond, received: 0, missed: 0, bondWithdrawn: false});
-        if (c.bond > 0) _pull(c.token, msg.sender, c.bond);
-        emit Joined(id, msg.sender, seat);
+        seatPlusOne[id][member] = seat + 1;
+        delete backerNamed[id][member];
+        seats[id][seat] = Seat({member: member, backer: backer, bondLeft: c.bond, received: 0, missed: 0, bondWithdrawn: false});
+        if (c.bond > 0) _pull(c.token, backer == address(0) ? member : backer, c.bond);
+        emit Joined(id, member, seat);
         if (c.joined == c.size) {
             c.phase = Phase.Running;
             c.roundDue = uint64(block.timestamp) + c.period;
             emit Started(id, c.roundDue);
         }
+    }
+
+    function _contribute(uint256 id, address member) internal {
+        Circle storage c = circles[id];
+        if (c.phase != Phase.Running) revert NotRunning();
+        uint8 s = seatPlusOne[id][member];
+        if (s == 0) revert NotMember();
+        uint8 seat = s - 1;
+
+        (bytes3 next, uint16 out) = _step(c, OP_CONTRIBUTE, seat);
+        if (out & 1 == 0) revert Rejected();
+        c.state = next;
+        c.pot += c.contribution;
+        _pull(c.token, msg.sender, c.contribution);
+        emit Contributed(id, member, seat, c.round, c.contribution, next);
+        if (msg.sender != member) emit PaidFor(id, msg.sender, member, seat, c.round);
+
+        if ((out >> 14) & 1 == 1) _close(id, c);
     }
 
     function _close(uint256 id, Circle storage c) internal {

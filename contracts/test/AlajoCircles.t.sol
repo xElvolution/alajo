@@ -199,18 +199,21 @@ contract AlajoCirclesTest is Test {
         uint256 id = _circle(2, SHARE);
         vm.prank(m[0]);
         vm.expectRevert(AlajoCircles.NotFinished.selector);
-        circles.withdrawBond(id);
+        circles.withdrawBond(id, 0);
         for (uint8 r = 0; r < 2; r++) { _pay(id, 0); _pay(id, 1); }
         assertEq(uint8(circles.getCircle(id).phase), uint8(AlajoCircles.Phase.Finished));
         uint256 b = usd.balanceOf(m[1]);
+        vm.prank(m[0]);
+        vm.expectRevert(AlajoCircles.NotBondOwner.selector);
+        circles.withdrawBond(id, 1);
         vm.prank(m[1]);
-        circles.withdrawBond(id);
+        circles.withdrawBond(id, 1);
         assertEq(usd.balanceOf(m[1]) - b, SHARE);
         vm.prank(m[1]);
         vm.expectRevert(AlajoCircles.NothingToWithdraw.selector);
-        circles.withdrawBond(id);
+        circles.withdrawBond(id, 1);
         vm.prank(m[0]);
-        circles.withdrawBond(id);
+        circles.withdrawBond(id, 0);
         assertEq(_held(), 0, "contract holds nothing after everyone withdraws");
     }
 
