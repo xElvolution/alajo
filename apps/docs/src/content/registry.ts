@@ -32,7 +32,7 @@ export const PAGES: DocPage[] = [
   {
     slug: "chip", title: "The chip", group: "Protocol",
     description: "The TapeOut processor, the chip's state, inputs and outputs, the payout rule and the proof.",
-    sections: [{ id: "processor", title: "The TapeOut processor" }, { id: "state", title: "State" }, { id: "inputs", title: "Inputs" }, { id: "outputs", title: "Outputs" }, { id: "payout-rule", title: "The payout rule" }, { id: "why-fixed", title: "Why nobody can edit the rules" }, { id: "proof", title: "Exhaustive proof" }],
+    sections: [{ id: "processor", title: "The TapeOut processor" }, { id: "state", title: "State" }, { id: "inputs", title: "Inputs" }, { id: "outputs", title: "Outputs" }, { id: "payout-rule", title: "The payout rule" }, { id: "why-fixed", title: "What can and cannot change" }, { id: "proof", title: "Exhaustive proof" }],
     terms: "tapeout tap-02 netlist nand latch step circuit received deferred paid accepted recipient slash done allpaid proof sha256",
   },
   {

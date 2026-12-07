@@ -32,7 +32,7 @@ export default function PayoutOrder() {
       <section>
         <h2 className="wide text-[34px] text-ink sm:text-[44px]">{headline}</h2>
         <p className="mt-3 max-w-[58ch] text-[15.5px] leading-relaxed text-ink-2">
-          {!c.me ? "Seat order is payout order. It was locked as each seat was taken, and nobody can change it."
+          {!c.me ? "Seat order is payout order. It was locked as each seat was taken, and the contract has no function to reorder it."
             : mineAt?.status === "paid" ? "Keep paying each round until every seat has had its turn. Your bond comes back at the end."
             : c.seats[c.me.seat].deferred ? "You missed a round, so the chip moved you behind every seat with a clean record."
             : `You hold seat ${c.me.seat + 1}. If every seat pays on time, this is when the pot comes to you.`}

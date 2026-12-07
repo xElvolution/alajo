@@ -19,7 +19,7 @@ const STEPS = [
 ];
 
 const SAFETY = [
-  { t: "No collector, no admin", b: "The contract has no owner, no upgrade path and no pause switch. The processor, chip, fee and treasury are fixed when it is deployed." },
+  { t: "No collector, no surprises", b: "There is no pause switch and no admin withdrawal. The fee is capped at 1% in code, and any contract upgrade is announced on chain and waits 48 hours in public before it applies." },
   { t: "The money stays in the contract", b: "Contributions and bonds sit in AlajoCircles until the chip names who gets paid. Nobody can withdraw on someone else's behalf." },
   { t: "Late rounds still close", b: "Once a round is due, anyone can close it. Unpaid seats are covered from their bond while it lasts. The default bond covers every round a seat could skip." },
   { t: "Every step is on chain", b: "Every payment, slash and payout is an event you can read on the X Layer explorer, with the chip state it produced." },
@@ -36,7 +36,7 @@ export default function Landing() {
           <Reveal delay={0.06}><h1 className="wide mt-4 text-[48px] leading-[0.96] text-ink sm:text-[84px]">Ajo, with nobody holding the pot.</h1></Reveal>
           <Reveal delay={0.12}>
             <p className="mt-6 max-w-[52ch] text-[17.5px] leading-relaxed text-ink-2">
-              Same group, same contribution, one person takes the whole pot every round. Alajo keeps all of that and removes the collector: the payout order, every payment and every penalty run in a TapeOut chip that nobody can change once the circle starts.
+              Same group, same contribution, one person takes the whole pot every round. Alajo keeps all of that and removes the collector: the payout order, every payment and every penalty run in a TapeOut chip, and any contract upgrade waits 48 hours in public before it applies.
             </p>
           </Reveal>
           <Reveal delay={0.18} className="mt-8 flex flex-wrap gap-3">

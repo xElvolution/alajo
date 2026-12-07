@@ -56,11 +56,11 @@ q = (waiting & ~deferred) || (waiting & deferred)
 if (q) { payout = 1; recipient = lowestBit(q); received |= 1 << recipient }
 paid = 0`}</Code>
 
-      <h2 id="why-fixed">Why nobody can edit the rules</h2>
+      <h2 id="why-fixed">What can and cannot change</h2>
       <ul>
         <li>A taped-out circuit cannot be changed. Its netlist is fixed on chain.</li>
-        <li>AlajoCircles stores the processor and chip id as immutable values. There is no function to point it at another chip.</li>
-        <li>The contract has no owner, admin role, upgrade proxy or pause switch.</li>
+        <li>AlajoCircles has no function to point it at another chip, reorder seats or pause a circle.</li>
+        <li>The contract is upgradeable through a UUPS proxy, but only through a public 48 hour timelock: the owner must announce the new implementation on chain with <code>proposeUpgrade</code>, and it cannot apply until the delay has passed.</li>
       </ul>
 
       <h2 id="proof">Exhaustive proof</h2>

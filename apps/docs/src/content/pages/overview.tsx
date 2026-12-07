@@ -22,7 +22,7 @@ export default function Overview() {
       </ul>
       <h2 id="what-the-contract-does">What the contract does</h2>
       <p>
-        AlajoCircles keeps contributions and bonds, records seats, asks the chip one beat at a time through <code>step</code>, and transfers tokens exactly as the outputs say. It has no owner, no upgrade path and no pause switch. Its processor, chip id, fee and treasury are immutable, set once in the constructor.
+        AlajoCircles keeps contributions and bonds, records seats, asks the chip one beat at a time through <code>step</code>, and transfers tokens exactly as the outputs say. It has no pause switch and no admin withdrawal. It runs behind an ERC1967 proxy: the owner can set the treasury and the fee (capped at 1%), and any upgrade waits 48 hours in public on chain before it can apply.
       </p>
       <h2 id="where-to-go-next">Where to go next</h2>
       <ul>

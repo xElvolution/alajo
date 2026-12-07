@@ -8,7 +8,7 @@ Ajo, esusu, susu, tontine, chit fund, tanda. Hundreds of millions of people save
 
 It breaks in one place: the collector. One person keeps the book, holds the cash, decides who is next and decides what happens to whoever is late. Collectors disappear with the pot. Collectors quietly move a friend up the line. A member who collected early stops paying and nobody can make them.
 
-Moving the money on chain fixes custody, but a normal contract only moves the collector into Solidity, where the owner can still upgrade the rules or an admin key can reorder seats. Alajo puts the rules themselves into hardware: a gate level circuit, taped out on a TapeOut processor, that nobody can edit once it exists.
+Moving the money on chain fixes custody, but a normal contract only moves the collector into Solidity, where the owner can still upgrade the rules or an admin key can reorder seats. Alajo puts the rules themselves into hardware: a gate level circuit, taped out on a TapeOut processor, that nobody can edit once it exists. The contract around it sits behind a UUPS proxy, and any upgrade must be announced on chain and wait 48 hours in public before it can apply.
 
 ## How a circle runs
 
@@ -70,7 +70,7 @@ notes/                design and competition research
 
 The three apps are independent Next.js projects in one Bun workspace. They share no CSS, Tailwind setup or UI components; the only shared code is `@alajo/chain`.
 
-**Contract.** `AlajoCircles` keeps money and time: deposits, bonds, the pot, deadlines and the chip state as a `bytes3` per circle. Each `contribute` calls `step` with op contribute. When the output says `allPaid`, it calls `step` again with op close inside the same transaction. `closeRound` is open to anyone after the deadline. A 0.5% fee on each pot goes to the treasury. No owner, no upgrade path, no admin functions. Reentrancy guarded; custom errors for every rejection.
+**Contract.** `AlajoCircles` keeps money and time: deposits, bonds, the pot, deadlines and the chip state as a `bytes3` per circle. Each `contribute` calls `step` with op contribute. When the output says `allPaid`, it calls `step` again with op close inside the same transaction. `closeRound` is open to anyone after the deadline. A 0.5% fee on each pot goes to the treasury. Deployed as a UUPS implementation behind an ERC1967 proxy. The owner can set the treasury and the fee (capped at 1% in code) and can upgrade only through a public 48 hour timelock: `proposeUpgrade` announces the new implementation, `cancelUpgrade` drops it, and `upgradeToAndCall` is refused until the delay has passed. No pause, no admin withdrawal. Reentrancy guarded; custom errors for every rejection.
 
 **Processor.** The chip is taped out on the TapeOut processor at `0xAa13ae45b0B2D52f210Ad7Ef12997113a0ebAF21` on X Layer mainnet (transistors at `0xBdfaCbDdD158EaC441a5C4F721D88C6B242CD39b`). The Foundry fork suite runs the real processor against our own TAP-02 evaluator on random beats to confirm they agree bit for bit.
 
