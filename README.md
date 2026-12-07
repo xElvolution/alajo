@@ -22,7 +22,7 @@ Every step goes through `cpu.step(chipId, state, input)` on the TapeOut processo
 
 ## The chip
 
-A TAP-02 netlist of **465 NAND gates and 24 LATCH elements** (489 elements, 3,351 bytes), built from a gate level generator in `circuit/alajo.mjs` with structural hashing and constant folding.
+A TAP-02 netlist of **465 NAND gates and 24 LATCH elements** (489 elements, 3,351 bytes), built from a gate level generator in `contracts/circuit/alajo.mjs` with structural hashing and constant folding.
 
 **State, 24 latches (3 bytes)**
 
@@ -42,7 +42,7 @@ A TAP-02 netlist of **465 NAND gates and 24 LATCH elements** (489 elements, 3,35
 - Close: `slash = active & ~paid`. Slashed seats get `deferred` set. The recipient is the lowest active seat that has not collected and is not deferred (using the updated deferred bits); if there is none, the lowest deferred seat that has not collected. The recipient gets `received` set, `paid` clears for the next round, and `done` goes high when every active seat has collected.
 - Read: returns the outputs and leaves the state untouched. The app uses this, plus the same netlist evaluated in the browser, to show the projected payout order.
 
-**Proof.** The machine has 2^24 states and 2^8 inputs. `circuit/prove.mjs` evaluates the netlist on all **4,294,967,296 transitions**, bitsliced across worker threads, and compares state and outputs against the reference model in `circuit/spec.mjs`. Every one matches (about 41 seconds). The result and the netlist sha256 are in `circuit/proof.json`:
+**Proof.** The machine has 2^24 states and 2^8 inputs. `contracts/circuit/prove.mjs` evaluates the netlist on all **4,294,967,296 transitions**, bitsliced across worker threads, and compares state and outputs against the reference model in `contracts/circuit/spec.mjs`. Every one matches (about 41 seconds). The result and the netlist sha256 are in `contracts/circuit/proof.json`:
 
 ```
 e4214faf05be4a3e746531082f76124f5885bf1e647795c23e58892862732947
@@ -51,12 +51,18 @@ e4214faf05be4a3e746531082f76124f5885bf1e647795c23e58892862732947
 ## Architecture
 
 ```
-circuit/     netlist generator, reference model, exhaustive prover, node tests
-contracts/   AlajoCircles.sol, TapeOut interfaces, Foundry tests, deploy script
-ops/         local fork bring up, mainnet deploy wrapper, gas and OKB measurements
-web/         Next.js app: landing, onboarding, circles, circle routes, chip decoder
-qa/          screenshot, UI gate and end to end scripts, contact sheets
+apps/web/             the app (Next.js, :3490): onboarding, home, circles, circle routes, chip decoder, settings
+apps/landing/         the public site (Next.js, :3491): landing and team
+apps/docs/            the documentation (Next.js, :3492): its own dark reading layout
+packages/chain/       shared, non-visual: contract ABIs, chip constants and proof, X Layer addresses
+contracts/            AlajoCircles.sol, TapeOut interfaces, Foundry tests, deploy script
+contracts/circuit/    netlist generator, reference model, exhaustive prover, node tests
+contracts/ops/        local fork bring up, mainnet deploy wrapper, gas and OKB measurements
+qa/                   screenshot, UI gate and end to end scripts
+notes/                design and competition research
 ```
+
+The three apps are independent Next.js projects in one Bun workspace. They share no CSS, Tailwind setup or UI components; the only shared code is `@alajo/chain`.
 
 **Contract.** `AlajoCircles` keeps money and time: deposits, bonds, the pot, deadlines and the chip state as a `bytes3` per circle. Each `contribute` calls `step` with op contribute. When the output says `allPaid`, it calls `step` again with op close inside the same transaction. `closeRound` is open to anyone after the deadline. A 0.5% fee on each pot goes to the treasury. No owner, no upgrade path, no admin functions. Reentrancy guarded; custom errors for every rejection.
 
@@ -72,13 +78,16 @@ qa/          screenshot, UI gate and end to end scripts, contact sheets
 - `/circle/[id]/penalty` every seat's record, slashes, bond withdrawal
 - `/circle/[id]/join` take a seat and lock the bond
 - `/chip` the chip decoder: state bits, a live `step` call on the processor, and the proof
+- `/app` home: the circle that needs you, and eight shortcuts (seven most used, then More)
+- `/more` every feature, grouped; features that need a circle say so instead of linking nowhere
+- `/settings` theme (light, dark, system), wallet and network
 
 ## Tests
 
 | suite | what | result |
 |---|---|---|
-| `node circuit/prove.mjs` | all 4,294,967,296 transitions against the model | pass |
-| `node --test circuit/alajo.test.mjs` | well formed netlist, size, published file, a full story with a miss, double pay, bad seat, read, 1M sampled beats | 9 pass |
+| `node contracts/circuit/prove.mjs` | all 4,294,967,296 transitions against the model | pass |
+| `node --test contracts/circuit/alajo.test.mjs` | well formed netlist, size, published file, a full story with a miss, double pay, bad seat, read, 1M sampled beats | 9 pass |
 | `forge test` | contract unit tests and fuzzing (netlist vs model, whole circle invariants: money conserved, everyone collects once) | 14 pass |
 | `forge test --match-path test/Fork.t.sol --fork-url https://rpc.xlayer.tech` | real processor vs our evaluator, a full circle with real USDT0 | 2 pass |
 | `python3 qa/e2e.py` | pay, close and receive, payout receipt, join, chip step, create circle, at 390 and 1280 | 9 pass |
@@ -86,7 +95,7 @@ qa/          screenshot, UI gate and end to end scripts, contact sheets
 
 ## Gas and cost on X Layer mainnet
 
-Measured by running the exact transactions against a fork of X Layer mainnet (`web/scripts/estimate-mainnet.ts`, output in `ops/mainnet-estimate.json`) at the live gas price of 0.02 gwei.
+Measured by running the exact transactions against a fork of X Layer mainnet (`apps/web/scripts/estimate-mainnet.ts`, output in `contracts/ops/mainnet-estimate.json`) at the live gas price of 0.02 gwei.
 
 | step | gas | OKB |
 |---|---:|---:|
@@ -110,9 +119,11 @@ Deploy plus one full circle: **0.00298 OKB**. Almost all of it is TapeOut's fixe
 Needs Foundry, Bun and Node 22.
 
 ```bash
-ops/local-up.sh                         # anvil fork of X Layer mainnet on :8546, tape out, deploy, seed three circles
-cd web && bun install
-ALAJO_RPC_URL=http://127.0.0.1:8546 bun run dev    # http://localhost:3490
+bun install                                  # one install for the whole workspace
+contracts/ops/local-up.sh                    # anvil fork of X Layer mainnet on :8546, tape out, deploy, seed three circles
+cd apps/web && ALAJO_RPC_URL=http://127.0.0.1:8546 bun run dev   # app, http://localhost:3490
+cd apps/landing && bun run dev               # site, http://localhost:3491
+cd apps/docs && bun run dev                  # docs, http://localhost:3492
 ```
 
 The local fork uses the real processor and the real USDT0 contract; balances exist only on your machine and the app labels them that way.
@@ -122,8 +133,8 @@ The local fork uses the real processor and the real USDT0 contract; balances exi
 ```bash
 export ALAJO_DEPLOYER_KEY=...   # read by the forge script from the environment, never printed
 export ALAJO_TREASURY=0x...
-ops/deploy-mainnet.sh                     # simulation against mainnet state
-ALAJO_MAINNET_YES=1 ops/deploy-mainnet.sh # broadcast
+contracts/ops/deploy-mainnet.sh                     # simulation against mainnet state
+ALAJO_MAINNET_YES=1 contracts/ops/deploy-mainnet.sh # broadcast
 ```
 
 The wrapper checks the chain id is 196, writes `contracts/deployments/xlayer.json` and prints the `NEXT_PUBLIC_ALAJO_*` values that switch the app to mainnet.
@@ -142,3 +153,14 @@ Mainnet addresses go here after the deploy.
 ## License
 
 MIT
+
+## Environment
+
+| app | variable | purpose |
+|---|---|---|
+| web | `NEXT_PUBLIC_ALAJO_NETWORK` | `xlayer` for mainnet; unset runs against the local fork |
+| web, docs | `NEXT_PUBLIC_ALAJO_CIRCLES`, `NEXT_PUBLIC_ALAJO_CHIP_ID`, `NEXT_PUBLIC_ALAJO_TREASURY`, `NEXT_PUBLIC_ALAJO_FEE_BPS` | mainnet deployment, printed by the deploy wrapper |
+| web | `ALAJO_RPC_URL` | upstream RPC behind the app's own `/api/rpc` route |
+| web | `NEXT_PUBLIC_DOCS_URL` | where the Docs links point |
+| landing | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_DOCS_URL` | where Open app and Docs point |
+| docs | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SITE_URL` | header links |

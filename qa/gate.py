@@ -7,6 +7,7 @@ BASE = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else "/workspace/alajo-chip/qa/gate.json"
 ONLY = sys.argv[3].split(",") if len(sys.argv) > 3 and sys.argv[3] else None
 ROUTES = ["/", "/onboarding", "/app", "/circles", "/circle/1", "/circle/1/contribute", "/circle/1/order", "/circle/1/payout", "/circle/3/penalty", "/circle/3", "/circle/2", "/circle/2/join", "/chip", "/nope-404"]
+if ONLY: ROUTES = ONLY  # any app: pass its routes explicitly
 VIEWS = [("390", 390, 844), ("1280", 1280, 800)]
 SCHEMES = ["dark", "light"]
 
@@ -26,7 +27,7 @@ JS = r"""
   const lum = ([r,g,b]) => { const f = v => { v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b); };
   const blend = (top, bot) => { const a = top[3]; return [top[0]*a+bot[0]*(1-a), top[1]*a+bot[1]*(1-a), top[2]*a+bot[2]*(1-a), 1]; };
   const PAGE = (() => { for (const el of [document.body, document.documentElement]) { const c = parse(getComputedStyle(el).backgroundColor); if (c && c[3] > 0.5) return [c[0],c[1],c[2],1]; } return matchMedia('(prefers-color-scheme: dark)').matches ? [18,14,11,1] : [250,246,240,1]; })();
-  const visible = e => { const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; let n = e, op = 1; while (n && n.nodeType === 1) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return false; op *= parseFloat(cs.opacity); n = n.parentElement; } return op > 0.15; };
+  const visible = e => { if (e.checkVisibility && !e.checkVisibility()) return false; const dc = e.closest('details:not([open])'); if (dc && !e.closest('summary')) return false; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; let n = e, op = 1; while (n && n.nodeType === 1) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return false; op *= parseFloat(cs.opacity); n = n.parentElement; } return op > 0.15; };
   const bgOf = e => { const layers = []; let n = e; let image = false; while (n && n.nodeType === 1) { const cs = getComputedStyle(n); if (cs.backgroundImage && cs.backgroundImage !== 'none' && !/gradient\(.*transparent/.test('') ) { if (/url\(/.test(cs.backgroundImage)) image = true; if (/gradient/.test(cs.backgroundImage)) { const cols = cs.backgroundImage.match(/rgba?\([^)]+\)/g); if (cols && cols.length) { const c = parse(cols[Math.floor(cols.length/2)]); if (c && c[3] > 0.5) { layers.push(c); if (c[3] >= 0.98) break; } } } } const c = parse(cs.backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.98) break; } if (n.tagName === 'IMG' || n.tagName === 'PICTURE' || n.tagName === 'VIDEO') image = true; n = n.parentElement; }
     let base = PAGE.slice(); for (let i = layers.length - 1; i >= 0; i--) base = blend(layers[i], base); return {bg: base, image}; };
   const bgAt = e => { const r = e.getBoundingClientRect(); const x = r.left + Math.min(r.width/2, 12), y = r.top + r.height/2; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null; const st = document.elementsFromPoint(x, y); if (!st.length) return null; for (const s of st) { if (s === e || e.contains(s) || s.contains(e)) break; const p = getComputedStyle(s).position; if (p === 'fixed' || p === 'sticky') return null; let a = s.parentElement, cov = false; while (a) { const pa = getComputedStyle(a).position; if ((pa === 'fixed' || pa === 'sticky') && !a.contains(e)) { cov = true; break; } a = a.parentElement; } if (cov) return null; } const layers = []; let image = false; for (const s of st) { if (s !== e && e.contains(s)) continue; const cs = getComputedStyle(s); if (s.tagName === 'IMG' || s.tagName === 'VIDEO' || s.tagName === 'CANVAS' || /url\(/.test(cs.backgroundImage)) { image = true; break; } let op = parseFloat(cs.opacity); if (/gradient/.test(cs.backgroundImage)) { const cols = cs.backgroundImage.match(/rgba?\([^)]+\)/g); if (cols) { const c = parse(cols[Math.floor(cols.length/2)]); if (c && c[3]*op > 0.4) { layers.push([c[0],c[1],c[2],c[3]*op]); if (c[3]*op >= 0.98) break; } } } const c = parse(cs.backgroundColor); if (c && c[3] > 0) { layers.push([c[0],c[1],c[2],c[3]*op]); if (c[3]*op >= 0.98) break; } } let base = PAGE.slice(); for (let i = layers.length - 1; i >= 0; i--) base = blend(layers[i], base); return {bg: base, image}; };
@@ -98,6 +99,9 @@ async def main():
                         await pg.goto(BASE + r, wait_until="load", timeout=90000)
                         await pg.wait_for_timeout(4500)
                         top = await pg.evaluate(JS)
+                        hgt = await pg.evaluate("document.documentElement.scrollHeight"); y = 0
+                        while y < hgt:
+                            y += 500; await pg.evaluate(f"window.scrollTo(0, {y})"); await pg.wait_for_timeout(110)
                         await pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); await pg.wait_for_timeout(1500)
                         bot = await pg.evaluate(JS)
                         for k in ["contrast","invisible","overlap","voids","copy","brand"]:
